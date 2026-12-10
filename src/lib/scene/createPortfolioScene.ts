@@ -68,6 +68,17 @@ const CAMERA = {
 } as const;
 
 const FLAT_DEVICE_LIFT = 0.008;
+const PROP_LIFT = 0.012;
+
+type LiftTarget = NonNullable<HoverTarget>;
+
+/** Objects that rise a little while their target is hovered or focused. */
+type Lift = {
+	parts: { object: THREE.Object3D; startY: number }[];
+	height: number;
+	isRaised: () => boolean;
+	amount: number;
+};
 
 function isForegroundTarget(target: HoverTarget): target is ForegroundTarget {
 	return target === 'card' || target === 'printer';
@@ -267,24 +278,8 @@ export function createPortfolioScene(
 	let foregroundReady = false;
 	let focusReady = false;
 	let restingDevice = false;
-	let lift = 0;
-	let lampLift = 0;
-	let phoneLift = 0;
-	let embeddedLift = 0;
-	let headphonesLift = 0;
-	let cardHolderLift = 0;
-	let printerLift = 0;
-	let coffeeLift = 0;
-	let mugStartY = 0;
-	let laptopStartY = 0;
-	let lampStartY = 0;
-	let phoneStartY = 0;
-	let embeddedStartY = 0;
-	let headphoneStartY = 0;
-	let standStartY = 0;
-	let cardHolderStartY = 0;
-	let printerStartY = 0;
-	let lampLightStartY = 0;
+	const lifts: Partial<Record<LiftTarget, Lift>> = {};
+	const liftOf = (target: LiftTarget) => lifts[target]?.amount ?? 0;
 	let laptopTopY = 0;
 	let cameraDistance: number = CAMERA.overviewDistance;
 	let focusAmount = 0;
@@ -959,16 +954,33 @@ export function createPortfolioScene(
 					});
 				pop.add(group, 250 + index * 30, 500);
 			}
-			laptopStartY = laptop.position.y;
-			lampStartY = lamp.position.y;
-			phoneStartY = phone.position.y;
-			embeddedStartY = embedded.position.y;
-			headphoneStartY = headphone.position.y;
-			standStartY = headphoneStand.position.y;
-			cardHolderStartY = cardHolder.position.y;
-			printerStartY = printer?.position.y ?? 0;
-			mugStartY = mug?.position.y ?? 0;
-			lampLightStartY = lampLight.position.y;
+			// Record start heights after the pop pivots are attached, since attaching moves them.
+			const addLift = (
+				target: LiftTarget,
+				height: number,
+				isRaised: () => boolean,
+				...objects: THREE.Object3D[]
+			) => {
+				const parts = objects.map((object) => ({ object, startY: object.position.y }));
+				lifts[target] = { parts, height, isRaised, amount: 0 };
+			};
+			const hoveredOnDesk = (target: LiftTarget) => () => hovered === target && !focused;
+			// The phone and embedded board stay raised while the camera is still moving away from them.
+			const flatDeviceInUse = (target: ScreenTarget) => () =>
+				hovered === target || focused === target || (lastFocused === target && focusAmount > 0);
+			addLift('laptop', CAMERA.lift, () => hovered === 'laptop' || focused === 'laptop', laptop);
+			addLift('phone', FLAT_DEVICE_LIFT, flatDeviceInUse('phone'), phone);
+			addLift('embedded', FLAT_DEVICE_LIFT, flatDeviceInUse('embedded'), embedded);
+			addLift('lamp', PROP_LIFT, hoveredOnDesk('lamp'), lamp, lampLight);
+			addLift('headphones', PROP_LIFT, hoveredOnDesk('headphones'), headphone, headphoneStand);
+			addLift('card', PROP_LIFT, hoveredOnDesk('card'), cardHolder);
+			if (printer) addLift('printer', PROP_LIFT, hoveredOnDesk('printer'), printer);
+			const coffeeMug = mug;
+			const sip = coffee;
+			if (coffeeMug && sip) {
+				const isRaised = () => hovered === 'coffee' && !focused && !sip.active;
+				addLift('coffee', PROP_LIFT, isRaised, coffeeMug);
+			}
 			pop.start();
 		})
 		.catch((error: unknown) => {
@@ -994,69 +1006,9 @@ export function createPortfolioScene(
 			if (group === lampPopGroup) lampPop = scale;
 		}
 		coffee?.update(now);
-		if (mug && coffee) {
-			coffeeLift = THREE.MathUtils.lerp(
-				coffeeLift,
-				hovered === 'coffee' && !coffee.active && !focused ? 0.012 : 0,
-				liftEase
-			);
-			mug.position.y = mugStartY + coffeeLift;
-		}
-		if (lamp) {
-			lampLift = THREE.MathUtils.lerp(
-				lampLift,
-				hovered === 'lamp' && !focused ? 0.012 : 0,
-				liftEase
-			);
-			lamp.position.y = lampStartY + lampLift;
-			lampLight.position.y = lampLightStartY + lampLift;
-		}
-		if (phone) {
-			phoneLift = THREE.MathUtils.lerp(
-				phoneLift,
-				hovered === 'phone' || focused === 'phone' || (lastFocused === 'phone' && focusAmount > 0)
-					? FLAT_DEVICE_LIFT
-					: 0,
-				liftEase
-			);
-			phone.position.y = phoneStartY + phoneLift;
-		}
-		if (embedded) {
-			embeddedLift = THREE.MathUtils.lerp(
-				embeddedLift,
-				hovered === 'embedded' ||
-					focused === 'embedded' ||
-					(lastFocused === 'embedded' && focusAmount > 0)
-					? FLAT_DEVICE_LIFT
-					: 0,
-				liftEase
-			);
-			embedded.position.y = embeddedStartY + embeddedLift;
-		}
-		if (headphone && headphoneStand) {
-			headphonesLift = THREE.MathUtils.lerp(
-				headphonesLift,
-				hovered === 'headphones' && !focused ? 0.012 : 0,
-				liftEase
-			);
-			headphone.position.y = headphoneStartY + headphonesLift;
-			headphoneStand.position.y = standStartY + headphonesLift;
-		}
-		if (cardHolder) {
-			cardHolderLift = THREE.MathUtils.lerp(
-				cardHolderLift,
-				hovered === 'card' && !focused ? 0.012 : 0,
-				liftEase
-			);
-			cardHolder.position.y = cardHolderStartY + cardHolderLift;
-		}
-		if (printer) {
-			printerLift = THREE.MathUtils.lerp(
-				printerLift,
-				hovered === 'printer' && !focused ? 0.012 : 0,
-				liftEase
-			);
-			printer.position.y = printerStartY + printerLift;
+		for (const lift of Object.values(lifts)) {
+			lift.amount = THREE.MathUtils.lerp(lift.amount, lift.isRaised() ? lift.height : 0, liftEase);
+			for (const { object, startY } of lift.parts) object.position.y = startY + lift.amount;
 		}
 		if (focusRequested && screenMesh && pop.finished && focusAmount === 0 && !activePresentation) {
 			const requested = focusRequested;
@@ -1088,19 +1040,13 @@ export function createPortfolioScene(
 				focused && !isForegroundTarget(focused) ? 1 : 0,
 				flatScreen ? elapsed : smoothstep(elapsed)
 			);
-			lift = THREE.MathUtils.lerp(
-				lift,
-				hovered === 'laptop' || focused === 'laptop' ? CAMERA.lift : 0,
-				liftEase
-			);
-			laptop.position.y = laptopStartY + lift;
 			screenMesh.localToWorld(screenPosition.copy(localScreenCenter));
 			screenObject.position.copy(screenPosition).add(screenOffset);
 			const narrow = container.clientWidth < 640;
 			if (flatScreen && focusAmount > 0) {
 				const isPhone = lastFocused === 'phone';
 				flatScreen.mesh.localToWorld(flatScreenPosition.copy(flatScreen.center));
-				flatScreenPosition.y += FLAT_DEVICE_LIFT - (isPhone ? phoneLift : embeddedLift);
+				flatScreenPosition.y += FLAT_DEVICE_LIFT - liftOf(lastFocused);
 				flatScreenUp.copy(flatScreen.corners[0]).sub(flatScreen.corners[3]);
 				flatScreenUp.transformDirection(flatScreen.mesh.matrixWorld);
 				const halfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -1193,7 +1139,7 @@ export function createPortfolioScene(
 			daylight.position.set(cameraWorld.x - 0.8, cameraWorld.y + 0.82, cameraWorld.z + 0.2);
 			if (tooltipAnchor === 'lamp') {
 				tooltipPosition.copy(lampAnchor);
-				tooltipPosition.y += lampLift;
+				tooltipPosition.y += liftOf('lamp');
 			} else if (tooltipAnchor === 'phone' && phoneScreen) {
 				phoneScreen.mesh.localToWorld(tooltipPosition.copy(phoneScreen.center));
 				tooltipPosition.y += 0.06;
@@ -1202,17 +1148,22 @@ export function createPortfolioScene(
 				tooltipPosition.y += 0.06;
 			} else if (tooltipAnchor === 'headphones' && headphone) {
 				tooltipPosition.copy(headphoneAnchor);
-				tooltipPosition.y += headphonesLift;
+				tooltipPosition.y += liftOf('headphones');
 			} else if (tooltipAnchor === 'card') {
 				tooltipPosition.copy(cardAnchor);
-				tooltipPosition.y += cardHolderLift;
+				tooltipPosition.y += liftOf('card');
 			} else if (tooltipAnchor === 'printer') {
 				tooltipPosition.copy(printerAnchor);
-				tooltipPosition.y += printerLift;
+				tooltipPosition.y += liftOf('printer');
 			} else if (tooltipAnchor === 'coffee' && mug) {
 				mug.getWorldPosition(tooltipPosition);
 				tooltipPosition.y += 0.075;
-			} else tooltipPosition.set(screenPosition.x, laptopTopY + lift + 0.06, screenPosition.z);
+			} else
+				tooltipPosition.set(
+					screenPosition.x,
+					laptopTopY + liftOf('laptop') + 0.06,
+					screenPosition.z
+				);
 			tooltipPosition.project(camera);
 			tooltip.style.left = `${(tooltipPosition.x * 0.5 + 0.5) * container.clientWidth}px`;
 			tooltip.style.top = `${(-tooltipPosition.y * 0.5 + 0.5) * container.clientHeight}px`;
@@ -1240,15 +1191,9 @@ export function createPortfolioScene(
 			!coffee?.active
 		) {
 			const near = (value: number, target = 0) => Math.abs(value - target) < 0.00002;
-			const propsSettled =
-				near(lift, focused === 'laptop' ? CAMERA.lift : 0) &&
-				near(phoneLift, focused === 'phone' ? FLAT_DEVICE_LIFT : 0) &&
-				near(embeddedLift, focused === 'embedded' ? FLAT_DEVICE_LIFT : 0) &&
-				near(lampLift) &&
-				near(headphonesLift) &&
-				near(cardHolderLift) &&
-				near(printerLift) &&
-				near(coffeeLift);
+			const propsSettled = Object.values(lifts).every((lift) =>
+				near(lift.amount, lift.isRaised() ? lift.height : 0)
+			);
 			const cameraSettled =
 				focused !== 'laptop' ||
 				(near(yaw.rotation.y) &&

@@ -37,14 +37,13 @@ The existing lamp is the simplest example to follow:
 
 ## Add a hover lift
 
-Save the object's starting position after loading: `const startY = notebook.position.y`. In the render loop, ease toward a small offset:
+Register the object next to the other `addLift` calls after loading. Every part you list rises by the same amount:
 
 ```ts
-notebookLift = THREE.MathUtils.lerp(notebookLift, hovered === 'notebook' ? 0.01 : 0, 0.08);
-notebook.position.y = startY + notebookLift;
+addLift('notebook', PROP_LIFT, hoveredOnDesk('notebook'), notebook);
 ```
 
-Declare `notebookLift` outside the render loop, as the laptop's `lift` is. If the tooltip is attached to the object's top, include the lift in its anchor. The amount `0.01` is in scene units; adjust it by eye for the object's size. Try the hover and click in both light and dark mode and at the laptop's focused camera angle, because nearby meshes can intercept the raycast.
+The render loop eases each lift toward its height and back, and stops repainting once every lift has settled. `PROP_LIFT` is in scene units; pass a different height if it looks wrong for the object's size. If the tooltip is attached to the object's top, add `liftOf('notebook')` to its anchor. Try the hover and click in both light and dark mode and at the laptop's focused camera angle, because nearby meshes can intercept the raycast.
 
 ## Edit the contact card
 
