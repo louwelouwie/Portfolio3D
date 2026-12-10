@@ -74,8 +74,9 @@
 						aria-label={`${name} — ${linkText}`}
 						title={linkText}
 						class="truncate text-base underline-offset-2 hover:underline focus-visible:underline"
-						>{linkText}</a
 					>
+						{linkText}
+					</a>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				</div>
 			</div>

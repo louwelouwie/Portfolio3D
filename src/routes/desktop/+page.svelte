@@ -120,8 +120,10 @@
 		<button
 			type="button"
 			class="absolute top-2 left-1/2 z-[60] -translate-x-1/2 rounded-lg bg-slate-950/85 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-slate-950 focus-visible:outline-2 focus-visible:outline-white"
-			onclick={exitToDesk}>{t.backToDesk} <span aria-hidden="true">Esc</span></button
+			onclick={exitToDesk}
 		>
+			{t.backToDesk} <span aria-hidden="true">Esc</span>
+		</button>
 	{/if}
 	{#if desktopReady}
 		<div class="absolute inset-x-0 top-0 bottom-12">
@@ -167,8 +169,9 @@
 				onclick={() => toggleApp(app)}
 				aria-pressed={!minimized}
 				class="cursor-pointer rounded-lg px-3 py-1 font-semibold hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600"
-				>{t[app]}</button
 			>
+				{t[app]}
+			</button>
 		{/if}
 		{#if !embedded}
 			<button
@@ -176,8 +179,9 @@
 				aria-label={t.changeLanguage}
 				onclick={() => language.toggle()}
 				class="ml-auto rounded-lg px-3 py-1 text-sm font-semibold hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600"
-				>EN / NL</button
 			>
+				EN / NL
+			</button>
 		{/if}
 		<span class:ml-auto={embedded} class="text-sm">Chris Louwerse</span>
 	</footer>

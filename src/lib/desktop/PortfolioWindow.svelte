@@ -152,15 +152,18 @@
 					title={t.minimizeWindow}
 					class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition-[background-color,color,scale] duration-200 focus-visible:outline-2 focus-visible:outline-blue-500"
 					style={`background-color:${hoveredAction === 'minimize' ? (darkMode ? '#355e91' : '#2563eb') : 'transparent'};color:${hoveredAction === 'minimize' ? 'white' : 'inherit'};scale:${hoveredAction === 'minimize' ? '1.1' : '1'};`}
-					><svg
+				>
+					<svg
 						aria-hidden="true"
 						class="h-4 w-4"
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="currentColor"
-						stroke-width="2"><path d="M5 12h14" /></svg
-					></button
-				>
+						stroke-width="2"
+					>
+						<path d="M5 12h14" />
+					</svg>
+				</button>
 				<button
 					type="button"
 					onclick={() => onMaximizedChange(!maximized)}
@@ -173,29 +176,35 @@
 					title={maximized ? t.restoreWindow : t.maximizeWindow}
 					class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition-[background-color,color,scale] duration-200 focus-visible:outline-2 focus-visible:outline-blue-500"
 					style={`background-color:${hoveredAction === 'resize' ? (darkMode ? '#355e91' : '#2563eb') : 'transparent'};color:${hoveredAction === 'resize' ? 'white' : 'inherit'};scale:${hoveredAction === 'resize' ? '1.1' : '1'};`}
-					><svg
+				>
+					<svg
 						aria-hidden="true"
 						class="h-4 w-4"
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="currentColor"
-						stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2" /></svg
-					></button
-				>
+						stroke-width="2"
+					>
+						<rect x="5" y="5" width="14" height="14" rx="2" />
+					</svg>
+				</button>
 				<button
 					type="button"
 					onclick={onClose}
 					aria-label={t.closeWindow}
 					class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition-colors duration-200 hover:bg-red-600 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-500"
-					><svg
+				>
+					<svg
 						aria-hidden="true"
 						class="h-4 w-4"
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="currentColor"
-						stroke-width="2"><path d="M6 6l12 12M18 6 6 18" /></svg
-					></button
-				>
+						stroke-width="2"
+					>
+						<path d="M6 6l12 12M18 6 6 18" />
+					</svg>
+				</button>
 			</div>
 		</div>
 		<div
@@ -207,12 +216,15 @@
 				viewBox="0 0 24 24"
 				fill="none"
 				stroke="currentColor"
-				stroke-width="2"><path d="m3 10 9-7 9 7v10H3z" /><path d="M9 20v-6h6v6" /></svg
+				stroke-width="2"
 			>
+				<path d="m3 10 9-7 9 7v10H3z" /><path d="M9 20v-6h6v6" />
+			</svg>
 			<span
 				class={`min-w-0 flex-1 truncate rounded-md border px-3 py-1 font-medium ${darkMode ? 'border-blue-300/20 bg-[#254467] text-blue-50' : 'border-blue-100 bg-white text-[#203c62]'}`}
-				>c-louwerse.com / {app}</span
 			>
+				c-louwerse.com / {app}
+			</span>
 		</div>
 	</header>
 

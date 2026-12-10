@@ -109,9 +109,9 @@
 	class="flex h-dvh min-h-0 flex-col overflow-clip bg-[#f3f8ff] text-[#10223d]"
 >
 	{#if !embedded}
-		<a href={resolve('/')} class="px-6 py-3 text-sm font-semibold text-blue-800 underline"
-			>{t.backToDesk}</a
-		>
+		<a href={resolve('/')} class="px-6 py-3 text-sm font-semibold text-blue-800 underline">
+			{t.backToDesk}
+		</a>
 	{/if}
 	<div class="relative isolate min-h-0 flex-1 overflow-hidden">
 		<div
@@ -146,8 +146,9 @@
 						type="button"
 						onclick={() => openApp(app)}
 						class="mt-4 w-full cursor-pointer rounded-xl border border-blue-200 bg-white p-4 text-left font-semibold hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-700"
-						>{t[app]}</button
 					>
+						{t[app]}
+					</button>
 				{:else}
 					<p class="mt-4 text-sm">{t.phoneNoHistory}</p>
 				{/each}
@@ -186,8 +187,10 @@
 				class="size-6"
 				fill="none"
 				stroke="currentColor"
-				stroke-width="2"><path d="M5 7h14M5 12h14M5 17h14" /></svg
+				stroke-width="2"
 			>
+				<path d="M5 7h14M5 12h14M5 17h14" />
+			</svg>
 		</button>
 		<button
 			type="button"
@@ -201,8 +204,10 @@
 				class="size-6"
 				fill="none"
 				stroke="currentColor"
-				stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="1" /></svg
+				stroke-width="2"
 			>
+				<rect x="6" y="6" width="12" height="12" rx="1" />
+			</svg>
 		</button>
 		<button
 			type="button"
@@ -216,8 +221,10 @@
 				class="size-6"
 				fill="none"
 				stroke="currentColor"
-				stroke-width="2"><path d="M7 12l10-6v12z" stroke-linejoin="round" /></svg
+				stroke-width="2"
 			>
+				<path d="M7 12l10-6v12z" stroke-linejoin="round" />
+			</svg>
 		</button>
 	</nav>
 </main>

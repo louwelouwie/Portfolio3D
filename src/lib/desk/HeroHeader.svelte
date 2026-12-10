@@ -18,8 +18,9 @@
 	>
 		Chris <span
 			class={`transition-colors duration-500 ${darkMode ? 'text-blue-300' : 'text-blue-700'}`}
-			>Louwerse</span
 		>
+			Louwerse
+		</span>
 	</h1>
 	<p
 		class={`mt-5 max-w-md text-center text-xl leading-snug font-semibold transition-colors duration-500 sm:text-2xl ${darkMode ? 'text-white' : 'text-[#142b4b]'}`}

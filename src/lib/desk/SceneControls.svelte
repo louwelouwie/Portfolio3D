@@ -72,10 +72,11 @@
 			stroke="currentColor"
 			stroke-width="2"
 			class="h-4 w-4"
-			><path d="M11 5 6 9H3v6h3l5 4V5Z" />{#if soundEnabled}<path
-					d="M15 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"
-				/>{:else}<path d="m16 9 5 6m0-6-5 6" />{/if}</svg
 		>
+			<path d="M11 5 6 9H3v6h3l5 4V5Z" />{#if soundEnabled}<path
+					d="M15 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"
+				/>{:else}<path d="m16 9 5 6m0-6-5 6" />{/if}
+		</svg>
 	</button>
 	<button
 		type="button"
@@ -92,9 +93,8 @@
 			stroke="currentColor"
 			stroke-width="2"
 			class="h-5 w-5"
-			><circle cx="12" cy="12" r="9" /><path
-				d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"
-			/></svg
 		>
+			<circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
+		</svg>
 	</button>
 </nav>

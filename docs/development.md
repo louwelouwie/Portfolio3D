@@ -33,6 +33,7 @@ VS Code suggests the extensions listed in [`.vscode/extensions.json`](../.vscode
 | Laptop icons, taskbar, and window behavior       | [Desktop route](../src/routes/desktop/+page.svelte) and [`PortfolioWindow.svelte`](../src/lib/desktop/PortfolioWindow.svelte) |
 | Phone launcher and app history                   | [Phone route](../src/routes/phone/+page.svelte)                                                                               |
 | CV preview and download                          | The PDF and its first-page print image are in [`src/lib/assets/`](../src/lib/assets/).                                        |
+| Site icon                                        | `favicon.svg` and its 180 px PNG copy for iOS, `apple-touch-icon.png`, in [`src/lib/assets/`](../src/lib/assets/).            |
 
 The laptop and phone use the same app pages. The laptop stores icon positions and its window mode in the browser. To change the default desktop positions for new visitors, edit `iconAnchors` in the desktop route.
 

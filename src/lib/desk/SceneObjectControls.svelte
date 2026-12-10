@@ -38,7 +38,8 @@
 			stroke="currentColor"
 			stroke-width="2"
 			class="size-5 shrink-0"
-			>{#if focused}<path d="m15 18-6-6 6-6M9 12h12" />{:else if preferredDevice === 'phone'}<rect
+		>
+			{#if focused}<path d="m15 18-6-6 6-6M9 12h12" />{:else if preferredDevice === 'phone'}<rect
 					x="7"
 					y="2"
 					width="10"
@@ -46,8 +47,8 @@
 					rx="2"
 				/><path d="M11 18h2" />{:else}<rect x="4" y="4" width="16" height="12" rx="1" /><path
 					d="M2 20h20"
-				/>{/if}</svg
-		>
+				/>{/if}
+		</svg>
 		<span>{label}</span>
 	</button>
 </nav>

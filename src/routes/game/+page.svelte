@@ -43,8 +43,9 @@
 			type="button"
 			onclick={backToDesk}
 			class="self-start rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-[#10223d] shadow-sm hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600"
-			>← {t.backToDesk}</button
 		>
+			← {t.backToDesk}
+		</button>
 	{/if}
 	<div class="grid flex-1 place-items-center">
 		<p class="font-mono text-2xl font-semibold">Hello, world!</p>

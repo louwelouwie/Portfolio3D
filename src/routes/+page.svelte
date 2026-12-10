@@ -440,8 +440,10 @@
 			<p>{t.sceneError}</p>
 			<a
 				href={preferredDevice === 'phone' ? resolve('/phone') : resolve('/desktop')}
-				class="mt-2 inline-block font-semibold text-blue-200 underline">{t.openPortfolioPage}</a
+				class="mt-2 inline-block font-semibold text-blue-200 underline"
 			>
+				{t.openPortfolioPage}
+			</a>
 		</div>
 	{/if}
 </main>
