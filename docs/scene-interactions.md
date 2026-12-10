@@ -15,7 +15,7 @@ Separate named roots are useful for hover, click, lift, and shadows regardless o
 ## Add an object
 
 1. In Blender, add a top-level object or parent named `Notebook`, place it on the desk, and export `desk-setup.glb` again. Keep the names listed in `DESK_PART_NAMES` in `deskModel.ts`, because the scene looks up the existing objects by those names.
-2. Add `notebook: 'Notebook'` to `DESK_PART_NAMES`, then look it up in `findDeskParts` and return it as an optional part, as the printer and mug are:
+2. Add `notebook: 'Notebook'` to `DESK_PART_NAMES` and `notebook?: THREE.Object3D` to the `DeskParts` type. Then look it up in `findDeskParts` and return it as an optional part, as the printer and mug are:
 
    ```ts
    notebook: find(DESK_PART_NAMES.notebook),
@@ -34,8 +34,8 @@ The existing lamp is the simplest example to follow:
 1. Add `'notebook'` to the `HoverTarget` union near the top of `createPortfolioScene.ts`.
 2. Store the `Notebook` object beside the existing `lamp` variable. In `hitTarget`, test whether the nearest raycast hit is inside that object using `isWithin(hit.object, notebook)`. Do this before the laptop test. The existing screen-plane fallback is specifically for the laptop screen.
 3. In `onPointerUp`, add a branch for `target === 'notebook'` and perform the click action. The `!dragged` guard keeps camera drags from triggering clicks.
-4. In `src/lib/language/language.ts`, add English and Dutch tooltip text. In `src/lib/desk/SceneTooltip.svelte`, select that text for `lastTarget === 'notebook'`. `onHoverChange` already controls its fade in and out.
-5. Give the tooltip an anchor above the object. Use `new THREE.Box3().setFromObject(notebook)` to find its top, then update the `tooltipPosition` branch in the render loop. If the object moves, recalculate its world position before projecting it with `tooltipPosition.project(camera)`.
+4. In `src/lib/language/language.ts`, add English and Dutch tooltip text. In `src/lib/desk/SceneTooltip.svelte`, add a `case 'notebook'` that returns it. `onHoverChange` already controls its fade in and out.
+5. Give the tooltip an anchor above the object. Use `new THREE.Box3().setFromObject(notebook)` to find its top, then add a branch for it in `placeTooltip`. If the object moves, recalculate its world position before projecting it with `tooltipPosition.project(camera)`.
 
 ## Add a hover lift
 
