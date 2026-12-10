@@ -5,8 +5,7 @@ import { portfolioApps, type PortfolioAppId } from './apps.js';
 
 export const projectLinks = {
 	artisanBouwservice: 'https://artisanbouwservice.nl/',
-	// Set this to the direct Roblox experience URL.
-	monkeyEmpires: ''
+	monkeyEmpires: 'https://www.roblox.com/games/115623422114036/Monkey-Empires'
 };
 
 type ShortcutId = 'github' | 'linkedin' | 'cv' | 'email' | keyof typeof projectLinks;
