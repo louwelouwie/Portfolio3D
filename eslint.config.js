@@ -12,5 +12,8 @@ export default ts.config(
 	prettier,
 	...svelte.configs.prettier,
 	{ languageOptions: { globals: { ...globals.browser, ...globals.node } } },
-	{ files: ['**/*.svelte'], languageOptions: { parserOptions: { parser: ts.parser } } }
+	{
+		files: ['**/*.svelte', '**/*.svelte.ts'],
+		languageOptions: { parserOptions: { parser: ts.parser } }
+	}
 );

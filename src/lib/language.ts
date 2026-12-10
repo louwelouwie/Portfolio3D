@@ -1,23 +1,6 @@
 export type Language = 'en' | 'nl';
 
-export const languageStorageKey = 'portfolio-language';
-
-export function readLanguage(): Language {
-	try {
-		return localStorage.getItem(languageStorageKey) === 'nl' ? 'nl' : 'en';
-	} catch {
-		return 'en';
-	}
-}
-
-export function saveLanguage(language: Language) {
-	try {
-		localStorage.setItem(languageStorageKey, language);
-	} catch {
-		// The current page can still change language without storage.
-	}
-}
-
+/** Interface text in English and Dutch. The visitor's current choice lives in LanguageState. */
 export const copy = {
 	en: {
 		role: 'Software developer',

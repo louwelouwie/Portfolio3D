@@ -10,7 +10,9 @@
 	import { windowToIcon } from '#lib/desktop/windowToIcon.js';
 	import type { PortfolioAppId } from '#lib/portfolio/apps.js';
 	import { launcherItems } from '#lib/portfolio/launcher.js';
-	import { copy, languageStorageKey, readLanguage, type Language } from '#lib/language.js';
+	import { copy } from '#lib/language.js';
+	import { LanguageState } from '#lib/languageState.svelte.js';
+	import { requestDeskExit } from '#lib/deskExit.js';
 
 	const embedded = page.url.searchParams.has('embedded');
 	type PhoneView = 'home' | PortfolioAppId;
@@ -24,12 +26,12 @@
 		contact: 0,
 		projects: 0
 	});
-	let language = $state<Language>('en');
-	let t = $derived(copy[language]);
+	const language = new LanguageState();
+	const t = $derived(copy[language.current]);
 	let launcherWidth = $state(0);
 	let launcherHeight = $state(0);
 	const iconWidth = $derived(Math.floor(launcherWidth / 3));
-	const icons = $derived(launcherItems(language).filter((item) => item.kind === 'app'));
+	const icons = $derived(launcherItems(language.current).filter((item) => item.kind === 'app'));
 	const iconHeight = $derived(
 		Math.min(iconSize, Math.floor(launcherHeight / Math.ceil(icons.length / 3)))
 	);
@@ -76,19 +78,15 @@
 	}
 
 	onMount(() => {
-		language = readLanguage();
-		const onStorage = (event: StorageEvent) => {
-			if (event.key === languageStorageKey) language = event.newValue === 'nl' ? 'nl' : 'en';
-		};
+		const stopLanguageSync = language.sync();
 		const onKeyDown = (event: KeyboardEvent) => {
 			if (event.key !== 'Escape' || event.repeat) return;
-			if (embedded) window.parent.postMessage({ type: 'portfolio-exit' }, location.origin);
+			if (embedded) requestDeskExit();
 			else void goto(resolve('/'));
 		};
-		window.addEventListener('storage', onStorage);
 		window.addEventListener('keydown', onKeyDown);
 		return () => {
-			window.removeEventListener('storage', onStorage);
+			stopLanguageSync();
 			window.removeEventListener('keydown', onKeyDown);
 		};
 	});
@@ -154,7 +152,12 @@
 					transition:windowToIcon|global={{ iconId: `phone-${appOrigin}` }}
 					class="absolute inset-0 z-10 flex min-h-0 flex-col"
 				>
-					<PortfolioApp {app} {language} onNavigate={navigateApp} bind:scrollTop={appScroll[app]} />
+					<PortfolioApp
+						{app}
+						language={language.current}
+						onNavigate={navigateApp}
+						bind:scrollTop={appScroll[app]}
+					/>
 				</div>
 			{/key}
 		{/if}

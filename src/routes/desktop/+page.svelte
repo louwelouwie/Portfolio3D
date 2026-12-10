@@ -10,13 +10,9 @@
 		saveWindowMaximized,
 		windowModeKey
 	} from '#lib/desktop/windowState.js';
-	import {
-		copy,
-		languageStorageKey,
-		readLanguage,
-		saveLanguage,
-		type Language
-	} from '#lib/language.js';
+	import { copy } from '#lib/language.js';
+	import { LanguageState } from '#lib/languageState.svelte.js';
+	import { requestDeskExit } from '#lib/deskExit.js';
 	import { readIconPosition, type IconPosition } from '#lib/desktop/iconPosition.js';
 	import { iconSize, placeIcon } from '#lib/desktop/iconLayout.js';
 	import type { PortfolioAppId } from '#lib/portfolio/apps.js';
@@ -25,10 +21,10 @@
 	const embedded = page.url.searchParams.has('embedded');
 	// The laptop desktop has its own fixed light theme; the lamp changes only the outer scene.
 	const darkMode = false;
-	let language = $state<Language>('en');
-	let t = $derived(copy[language]);
+	const language = new LanguageState();
+	const t = $derived(copy[language.current]);
 	let iconPositions = $state<Partial<Record<LauncherItem['id'], IconPosition>>>({});
-	const icons = $derived(launcherItems(language));
+	const icons = $derived(launcherItems(language.current));
 	const iconAnchors: Record<LauncherItem['id'], [number, number]> = {
 		about: [0.11, 0.2],
 		contact: [0.22, 0.2],
@@ -51,7 +47,7 @@
 	let leaving = $state(false);
 	onMount(() => {
 		windowMaximized = readWindowMaximized();
-		language = readLanguage();
+		const stopLanguageSync = language.sync();
 		const occupied: (IconPosition & { width: number; height: number })[] = [];
 		const next: Partial<Record<LauncherItem['id'], IconPosition>> = {};
 		const bounds = { width: innerWidth, height: innerHeight - 48 };
@@ -71,17 +67,17 @@
 		desktopReady = true;
 		const onStorage = (event: StorageEvent) => {
 			if (event.key === windowModeKey) windowMaximized = event.newValue !== 'false';
-			if (event.key === languageStorageKey) language = event.newValue === 'nl' ? 'nl' : 'en';
 		};
 		const onKeyDown = (event: KeyboardEvent) => {
 			if (event.key === 'Escape' && !event.repeat) {
-				if (embedded) window.parent.postMessage({ type: 'portfolio-exit' }, location.origin);
+				if (embedded) requestDeskExit();
 				else void exitToDesk();
 			}
 		};
 		window.addEventListener('storage', onStorage);
 		window.addEventListener('keydown', onKeyDown);
 		return () => {
+			stopLanguageSync();
 			window.removeEventListener('storage', onStorage);
 			window.removeEventListener('keydown', onKeyDown);
 		};
@@ -94,10 +90,6 @@
 	const setWindowMaximized = (value: boolean) => {
 		windowMaximized = value;
 		saveWindowMaximized(value);
-	};
-	const toggleLanguage = () => {
-		language = language === 'en' ? 'nl' : 'en';
-		saveLanguage(language);
 	};
 	const exitToDesk = async () => {
 		if (leaving) return;
@@ -153,7 +145,7 @@
 				origin={windowOrigin}
 				projected={embedded}
 				{darkMode}
-				{language}
+				language={language.current}
 				maximized={windowMaximized}
 				onNavigate={(app) => (windowApp = app)}
 				onMaximizedChange={setWindowMaximized}
@@ -180,7 +172,7 @@
 			<button
 				type="button"
 				aria-label={t.changeLanguage}
-				onclick={toggleLanguage}
+				onclick={() => language.toggle()}
 				class="ml-auto rounded-lg px-3 py-1 text-sm font-semibold hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600"
 				>EN / NL</button
 			>

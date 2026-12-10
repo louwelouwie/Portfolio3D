@@ -20,13 +20,9 @@
 	import { animateControlPress } from '#lib/components/animateControlPress.js';
 	import ContactCard from '#lib/components/ContactCard.svelte';
 	import { readSoundEnabled, saveSoundEnabled, soundStorageKey } from '#lib/sound.js';
-	import {
-		copy,
-		languageStorageKey,
-		readLanguage,
-		saveLanguage,
-		type Language
-	} from '#lib/language.js';
+	import { copy } from '#lib/language.js';
+	import { LanguageState } from '#lib/languageState.svelte.js';
+	import { isDeskExitRequest } from '#lib/deskExit.js';
 
 	let container: HTMLDivElement;
 	let canvas: HTMLCanvasElement;
@@ -46,8 +42,8 @@
 	let darkMode = $state(false);
 	let manualTheme = false;
 	let soundEnabled = $state(false);
-	let language = $state<Language>('en');
-	let t = $derived(copy[language]);
+	const language = new LanguageState();
+	const t = $derived(copy[language.current]);
 	let laptopScreen = $state<HTMLIFrameElement>();
 	let phoneScreen = $state<HTMLIFrameElement>();
 	let embeddedScreen = $state<HTMLIFrameElement>();
@@ -88,11 +84,6 @@
 		const next = isDarkInNetherlands();
 		if (scene) scene.setDarkMode(next);
 		else darkMode = next;
-	}
-
-	function toggleLanguage() {
-		language = language === 'en' ? 'nl' : 'en';
-		saveLanguage(language);
 	}
 
 	function toggleSound() {
@@ -192,18 +183,16 @@
 		manualTheme = savedTheme !== null;
 		darkMode = savedTheme ? savedTheme === 'dark' : isDarkInNetherlands();
 		soundEnabled = readSoundEnabled();
-		language = readLanguage();
+		const stopLanguageSync = language.sync();
 		const onStorage = (event: StorageEvent) => {
 			if (event.key === soundStorageKey) {
 				soundEnabled = event.newValue === 'true';
 				scene?.setSoundEnabled(soundEnabled);
 			}
-			if (event.key === languageStorageKey) language = event.newValue === 'nl' ? 'nl' : 'en';
 		};
 		const onMessage = (event: MessageEvent) => {
-			if (event.origin !== location.origin) return;
 			if (
-				event.data?.type === 'portfolio-exit' &&
+				isDeskExitRequest(event) &&
 				[laptopScreen, phoneScreen, embeddedScreen].some(
 					(iframe) => event.source === iframe?.contentWindow
 				)
@@ -257,6 +246,7 @@
 			});
 		return () => {
 			cancelled = true;
+			stopLanguageSync();
 			clearTimeout(returnTimeout);
 			clearInterval(themeTimer);
 			viewport.removeEventListener('change', updatePreferredDevice);
@@ -289,7 +279,7 @@
 			aria-label="Interactive 3D desk with a laptop, phone, embedded display, lamp, and printer"
 		></canvas>
 	</div>
-	<HeroHeader {darkMode} focused={focused !== null} {language} />
+	<HeroHeader {darkMode} focused={focused !== null} language={language.current} />
 	<SceneTooltip
 		bind:element={tooltip}
 		{hovered}
@@ -297,7 +287,7 @@
 		{darkMode}
 		{soundEnabled}
 		focused={focused !== null}
-		{language}
+		language={language.current}
 	/>
 	<div
 		class={`pointer-events-none absolute inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex items-center justify-center gap-1.5 ${focused ? 'sm:inset-auto sm:top-4 sm:left-4' : ''}`}
@@ -307,7 +297,7 @@
 			{focused}
 			{hovered}
 			{preferredDevice}
-			{language}
+			language={language.current}
 			onTogglePortfolio={() => (focused ? void exitToDesk() : scene?.enterFocus(preferredDevice))}
 		/>
 		{#if focused === 'printer'}
@@ -345,10 +335,10 @@
 				{soundEnabled}
 				{hovered}
 				focused={focused !== null}
-				{language}
+				language={language.current}
 				onToggleTheme={toggleTheme}
 				onToggleSound={toggleSound}
-				onToggleLanguage={toggleLanguage}
+				onToggleLanguage={() => language.toggle()}
 			/>
 		{/if}
 	</div>

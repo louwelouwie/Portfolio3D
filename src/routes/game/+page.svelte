@@ -3,28 +3,26 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { copy, languageStorageKey, readLanguage, type Language } from '#lib/language.js';
+	import { copy } from '#lib/language.js';
+	import { LanguageState } from '#lib/languageState.svelte.js';
+	import { requestDeskExit } from '#lib/deskExit.js';
 
 	const embedded = page.url.searchParams.has('embedded');
-	let language = $state<Language>('en');
-	let t = $derived(copy[language]);
+	const language = new LanguageState();
+	const t = $derived(copy[language.current]);
 	const backToDesk = () => {
-		if (embedded) window.parent.postMessage({ type: 'portfolio-exit' }, location.origin);
+		if (embedded) requestDeskExit();
 		else void goto(resolve('/'));
 	};
 
 	onMount(() => {
-		language = readLanguage();
-		const onStorage = (event: StorageEvent) => {
-			if (event.key === languageStorageKey) language = event.newValue === 'nl' ? 'nl' : 'en';
-		};
+		const stopLanguageSync = language.sync();
 		const onKeyDown = (event: KeyboardEvent) => {
 			if (event.key === 'Escape' && !event.repeat) backToDesk();
 		};
-		window.addEventListener('storage', onStorage);
 		window.addEventListener('keydown', onKeyDown);
 		return () => {
-			window.removeEventListener('storage', onStorage);
+			stopLanguageSync();
 			window.removeEventListener('keydown', onKeyDown);
 		};
 	});
