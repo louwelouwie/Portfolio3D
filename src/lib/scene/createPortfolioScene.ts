@@ -4,13 +4,19 @@ import { asset } from '$app/paths';
 import type { ScreenQuad } from './projectElementToQuad.js';
 import { createDeskSound } from './createDeskSound.js';
 import { createCoffeeInteraction } from './createCoffeeInteraction.js';
-import {
-	createForegroundPresentation,
-	type SurfaceCorners
-} from './createForegroundPresentation.js';
+import { createForegroundPresentation } from './createForegroundPresentation.js';
 import { createPrinterPaper } from './createPrinterPaper.js';
 import { createPopAnimation, withBottomPivot } from './createPopAnimation.js';
 import { CARD_MESH_NAMES, type CardMeshName } from './deviceScreens.js';
+import { disposeModel, findDeskParts } from './deskModel.js';
+import {
+	createFlatScreen,
+	measureCardFace,
+	measureLaptopScreen,
+	type CardFace,
+	type FlatScreen,
+	type SurfaceCorners
+} from './screenSurfaces.js';
 
 type ThemeChangeOptions = { playSound?: boolean; manual?: boolean };
 
@@ -84,92 +90,9 @@ function isForegroundTarget(target: HoverTarget): target is ForegroundTarget {
 	return target === 'card' || target === 'printer';
 }
 
-type FlatScreen = {
-	mesh: THREE.Mesh;
-	center: THREE.Vector3;
-	corners: SurfaceCorners;
-	width: number;
-	height: number;
-};
-
-function getCardFaceCorners(mesh: THREE.Mesh): SurfaceCorners | null {
-	const uv = mesh.geometry.getAttribute('uv');
-	const positions = mesh.geometry.getAttribute('position');
-	if (!uv || !positions) return null;
-	const cornerAt = (u: number, v: number, front?: THREE.Vector3) => {
-		let corner: THREE.Vector3 | null = null;
-		let foremost = -Infinity;
-		for (let index = 0; index < uv.count; index++) {
-			if (uv.getX(index) !== u || uv.getY(index) !== v) continue;
-			const point = new THREE.Vector3().fromBufferAttribute(positions, index);
-			if (!front) return point;
-			const depth = point.dot(front);
-			if (depth > foremost) {
-				corner = point;
-				foremost = depth;
-			}
-		}
-		return corner;
-	};
-	const readCorners = (front?: THREE.Vector3): SurfaceCorners | null => {
-		const topLeft = cornerAt(0, 0, front);
-		const topRight = cornerAt(1, 0, front);
-		const bottomRight = cornerAt(1, 1, front);
-		const bottomLeft = cornerAt(0, 1, front);
-		return topLeft && topRight && bottomRight && bottomLeft
-			? [topLeft, topRight, bottomRight, bottomLeft]
-			: null;
-	};
-	const corners = readCorners();
-	if (!corners) return null;
-	const [topLeft, topRight, , bottomLeft] = corners;
-	const front = topRight.clone().sub(topLeft).cross(topLeft.clone().sub(bottomLeft)).normalize();
-	// Solidify repeats the same UV corners around the card. Select the ones on its outward face.
-	return readCorners(front);
-}
-
-function createFlatScreen(mesh: THREE.Mesh, portrait: boolean): FlatScreen {
-	mesh.geometry.computeBoundingBox();
-	const bounds = mesh.geometry.boundingBox!;
-	const left = bounds.min.x + 0.001;
-	const right = bounds.max.x - 0.001;
-	const back = bounds.min.z + 0.001;
-	const front = bounds.max.z - 0.001;
-	const y = bounds.max.y + 0.0002;
-	const point = (x: number, z: number) => new THREE.Vector3(x, y, z);
-	return {
-		mesh,
-		center: point((left + right) / 2, (back + front) / 2),
-		corners: portrait
-			? [point(right, back), point(right, front), point(left, front), point(left, back)]
-			: [point(left, back), point(right, back), point(right, front), point(left, front)],
-		width: portrait ? front - back : right - left,
-		height: portrait ? right - left : front - back
-	};
-}
-
 function smoothstep(value: number) {
 	const t = THREE.MathUtils.clamp(value, 0, 1);
 	return t * t * (3 - 2 * t);
-}
-
-function disposeModel(model: THREE.Object3D) {
-	const geometries = new Set<THREE.BufferGeometry>();
-	const materials = new Set<THREE.Material>();
-	const textures = new Set<THREE.Texture>();
-	model.traverse((object) => {
-		if (!(object instanceof THREE.Mesh)) return;
-		geometries.add(object.geometry);
-		for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
-			materials.add(material);
-			for (const value of Object.values(material)) {
-				if (value instanceof THREE.Texture) textures.add(value);
-			}
-		}
-	});
-	for (const geometry of geometries) geometry.dispose();
-	for (const material of materials) material.dispose();
-	for (const texture of textures) texture.dispose();
 }
 
 export function createPortfolioScene(
@@ -310,10 +233,7 @@ export function createPortfolioScene(
 	let printer: THREE.Object3D | undefined;
 	let printerPaper: ReturnType<typeof createPrinterPaper>;
 	let cardPresentation: ReturnType<typeof createForegroundPresentation> | undefined;
-	const cardFaces = new Map<
-		CardMeshName,
-		{ mesh: THREE.Mesh; corners: SurfaceCorners; aspect: number }
-	>();
+	const cardFaces = new Map<CardMeshName, CardFace>();
 	let lampPopGroup: THREE.Group | undefined;
 	const propPopGroups: THREE.Group[] = [];
 	let screenMesh: THREE.Mesh | undefined;
@@ -775,86 +695,41 @@ export function createPortfolioScene(
 				disposeModel(model);
 				return;
 			}
-			const laptopCandidate = model.getObjectByName('Laptop_Base');
-			const screenCandidate = model.getObjectByName('Laptop_Screen');
-			const deskCandidate = model.getObjectByName('Desk');
-			const lampCandidate = model.getObjectByName('Lamp_Base');
-			const bulbCandidate = model.getObjectByName('Lamp_Bulb');
-			const phoneCandidate = model.getObjectByName('Phone_Base');
-			const phoneScreenCandidate = model.getObjectByName('Phone_Screen');
-			const embeddedCandidate = model.getObjectByName('Embedded_Base');
-			const embeddedScreenCandidate = model.getObjectByName('Embedded_Screen');
-			const headphoneCandidate = model.getObjectByName('Headphone');
-			const standCandidate = model.getObjectByName('HeadphoneStand');
-			const cardHolderCandidate = model.getObjectByName('Cardholder_Base');
-			const frontCardCandidate = model.getObjectByName('Card');
-			const printerCandidate = model.getObjectByName('Printer_Base');
-			const paperCandidate =
-				printerCandidate?.getObjectByName('Printer_Paper') ??
-				printerCandidate?.children.find((part) =>
-					/^Printer_Paper\.\d+$/.test(part.userData.name ?? part.name)
-				);
-			mug = model.getObjectByName('Mug_Base');
-			const coffeeFluid = mug?.getObjectByName('Mug_Fluid');
-			if (
-				!laptopCandidate ||
-				!(screenCandidate instanceof THREE.Mesh) ||
-				!deskCandidate ||
-				!lampCandidate ||
-				!(bulbCandidate instanceof THREE.Mesh) ||
-				!phoneCandidate ||
-				!(phoneScreenCandidate instanceof THREE.Mesh) ||
-				!embeddedCandidate ||
-				!(embeddedScreenCandidate instanceof THREE.Mesh) ||
-				!headphoneCandidate ||
-				!standCandidate ||
-				!cardHolderCandidate ||
-				!(frontCardCandidate instanceof THREE.Mesh)
-			) {
+			const parts = findDeskParts(model);
+			if (!parts) {
 				console.error('Desk model is missing a required interactive mesh');
 				disposeModel(model);
 				onError();
 				return;
 			}
 			desk = model;
-			laptop = laptopCandidate;
-			screenMesh = screenCandidate;
-			deskPlate = deskCandidate;
-			lamp = lampCandidate;
-			phone = phoneCandidate;
-			embedded = embeddedCandidate;
-			headphone = headphoneCandidate;
-			headphoneStand = standCandidate;
-			cardHolder = cardHolderCandidate;
-			const glasses = model.getObjectByName('Glasses');
-			if (glasses) {
-				glasses.visible = false;
-				glasses.traverse((part) => part.layers.disableAll());
-			}
-			if (printerCandidate && paperCandidate instanceof THREE.Mesh) {
-				printer = printerCandidate;
+			laptop = parts.laptop;
+			screenMesh = parts.laptopScreen;
+			deskPlate = parts.desk;
+			lamp = parts.lamp;
+			phone = parts.phone;
+			embedded = parts.embedded;
+			headphone = parts.headphone;
+			headphoneStand = parts.headphoneStand;
+			cardHolder = parts.cardHolder;
+			mug = parts.mug;
+			if (parts.printer) {
+				printer = parts.printer.base;
 				printerPaper = createPrinterPaper(
 					printer,
-					paperCandidate,
+					parts.printer.paper,
 					foreground,
 					renderer.capabilities.getMaxAnisotropy()
 				);
 			}
-			phoneScreen = createFlatScreen(phoneScreenCandidate, true);
-			embeddedScreen = createFlatScreen(embeddedScreenCandidate, false);
-			cardHolderCandidate.traverse((mesh) => {
+			phoneScreen = createFlatScreen(parts.phoneScreen, true);
+			embeddedScreen = createFlatScreen(parts.embeddedScreen, false);
+			cardHolder.traverse((mesh) => {
 				// The loader keeps the Blender name in userData when sanitizing names like Card.001.
 				const name = CARD_MESH_NAMES.find((name) => name === mesh.userData.name);
 				if (!name || !(mesh instanceof THREE.Mesh)) return;
-				const corners = getCardFaceCorners(mesh);
-				if (corners) {
-					const topLeft = mesh.localToWorld(corners[0].clone());
-					const bottomRight = mesh.localToWorld(corners[2].clone());
-					const bottomLeft = mesh.localToWorld(corners[3].clone());
-					const width = bottomLeft.distanceTo(bottomRight);
-					const height = bottomLeft.distanceTo(topLeft);
-					if (width && height) cardFaces.set(name, { mesh, corners, aspect: width / height });
-				}
+				const face = measureCardFace(mesh);
+				if (face) cardFaces.set(name, face);
 				mesh.material = new THREE.MeshStandardMaterial({
 					color: 0xf7fbff,
 					roughness: 0.9,
@@ -866,15 +741,15 @@ export function createPortfolioScene(
 			});
 			const corners = cardFaces.get('Card')?.corners;
 			if (!corners) throw new Error('The front card needs UVs at all four corners');
-			cardPresentation = createForegroundPresentation(frontCardCandidate, corners, foreground);
+			cardPresentation = createForegroundPresentation(parts.frontCard, corners, foreground);
 			scene.add(desk);
 			laptopTopY = new THREE.Box3().setFromObject(laptop).max.y;
 			const plateBounds = new THREE.Box3().setFromObject(deskPlate);
 			const lampBounds = new THREE.Box3().setFromObject(lamp);
-			const bulbBounds = new THREE.Box3().setFromObject(bulbCandidate);
+			const bulbBounds = new THREE.Box3().setFromObject(parts.lampBulb);
 			desk.traverse((object) => {
 				if (!(object instanceof THREE.Mesh)) return;
-				object.castShadow = object !== deskPlate && !isWithin(object, lampCandidate);
+				object.castShadow = object !== deskPlate && !isWithin(object, parts.lamp);
 				object.receiveShadow = true;
 			});
 			lampBulbMaterial = new THREE.MeshStandardMaterial({
@@ -883,12 +758,12 @@ export function createPortfolioScene(
 				emissive: 0xffc77f,
 				emissiveIntensity: darkMode ? 1.6 : 0
 			});
-			bulbCandidate.material = lampBulbMaterial;
+			parts.lampBulb.material = lampBulbMaterial;
 			lampBounds.getCenter(lampAnchor);
 			lampAnchor.y = lampBounds.max.y + 0.05;
 			const headphoneBounds = new THREE.Box3()
-				.setFromObject(headphoneCandidate)
-				.expandByObject(standCandidate);
+				.setFromObject(parts.headphone)
+				.expandByObject(parts.headphoneStand);
 			headphoneBounds.getCenter(headphoneAnchor);
 			headphoneAnchor.y = headphoneBounds.max.y + 0.05;
 			const cardHolderBounds = new THREE.Box3().setFromObject(cardHolder);
@@ -906,34 +781,18 @@ export function createPortfolioScene(
 				plateBounds.max.y,
 				lampLight.position.z + 0.09
 			);
-			screenMesh.geometry.computeBoundingBox();
-			const localBounds = screenMesh.geometry.boundingBox!;
-			const positions = screenMesh.geometry.getAttribute('position');
-			let topZ = 0;
-			let bottomZ = 0;
-			for (let index = 0; index < positions.count; index++) {
-				if (Math.abs(positions.getY(index) - localBounds.max.y) < 0.00001)
-					topZ = positions.getZ(index);
-				if (Math.abs(positions.getY(index) - localBounds.min.y) < 0.00001)
-					bottomZ = positions.getZ(index);
-			}
-			localScreenCenter.set(
-				(localBounds.min.x + localBounds.max.x) / 2,
-				(localBounds.min.y + localBounds.max.y) / 2,
-				(topZ + bottomZ) / 2
-			);
-			localScreenCorners[0].set(localBounds.min.x, localBounds.max.y, topZ);
-			localScreenCorners[1].set(localBounds.max.x, localBounds.max.y, topZ);
-			localScreenCorners[2].set(localBounds.max.x, localBounds.min.y, bottomZ);
-			localScreenCorners[3].set(localBounds.min.x, localBounds.min.y, bottomZ);
-			screenSurfaceWidth = localBounds.max.x - localBounds.min.x;
-			screenSurfaceHeight = Math.hypot(localBounds.max.y - localBounds.min.y, topZ - bottomZ);
+			const laptopScreen = measureLaptopScreen(screenMesh);
+			localScreenCenter.copy(laptopScreen.center);
+			for (const [index, corner] of laptopScreen.corners.entries())
+				localScreenCorners[index].copy(corner);
+			screenSurfaceWidth = laptopScreen.width;
+			screenSurfaceHeight = laptopScreen.height;
 			screenMesh.localToWorld(screenPosition.copy(localScreenCenter));
 			screenObject.position.copy(screenPosition);
 			const orientation = screenMesh.getWorldQuaternion(new THREE.Quaternion());
 			const tilt = new THREE.Quaternion().setFromAxisAngle(
 				new THREE.Vector3(1, 0, 0),
-				Math.atan2(topZ - bottomZ, localBounds.max.y - localBounds.min.y)
+				laptopScreen.tilt
 			);
 			screenObject.quaternion.copy(orientation).multiply(tilt);
 			screenOffset.set(0, 0, 1).applyQuaternion(screenObject.quaternion).multiplyScalar(0.0001);
@@ -947,8 +806,8 @@ export function createPortfolioScene(
 				const group = withBottomPivot(desk, object);
 				propPopGroups.push(group);
 				if (object === lamp) lampPopGroup = group;
-				if (object === mug && coffeeFluid)
-					coffee = createCoffeeInteraction(group, coffeeFluid, reducedMotion, {
+				if (object === mug && parts.coffeeFluid)
+					coffee = createCoffeeInteraction(group, parts.coffeeFluid, reducedMotion, {
 						onDrink: () => void deskSound.play('sip', Boolean(navigator.userActivation?.isActive)),
 						onSetDown: () => void deskSound.play('cup-down')
 					});

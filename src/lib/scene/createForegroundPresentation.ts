@@ -1,6 +1,6 @@
 import * as THREE from 'three';
+import type { SurfaceCorners } from './screenSurfaces.js';
 
-export type SurfaceCorners = readonly [THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3];
 type PresentationView = { zoom: number; pan: THREE.Vector2 };
 
 export function createForegroundPresentation(

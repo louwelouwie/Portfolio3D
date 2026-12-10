@@ -1,6 +1,6 @@
 # Adding desk objects and interactions
 
-The visible setup comes from `static/models/desk-setup.glb`. The Three.js setup is in `src/lib/scene/createPortfolioScene.ts`. Tooltip copy is in `src/lib/language.ts`, and its appearance is in `src/lib/components/SceneTooltip.svelte`.
+The visible setup comes from `static/models/desk-setup.glb`. The Three.js setup is in `src/lib/scene/createPortfolioScene.ts`. The object names it expects are in `src/lib/scene/deskModel.ts`, and the surfaces where HTML is drawn are measured in `src/lib/scene/screenSurfaces.ts`. Tooltip copy is in `src/lib/language.ts`, and its appearance is in `src/lib/components/SceneTooltip.svelte`.
 
 ## Choose how to build a prop
 
@@ -14,12 +14,14 @@ Separate named roots are useful for hover, click, lift, and shadows regardless o
 
 ## Add an object
 
-1. In Blender, add a top-level object or parent named `Notebook`, place it on the desk, and export `desk-setup.glb` again. Keep the names `Desk`, `Laptop_Base`, `Laptop_Screen`, `Phone_Base`, `Phone_Screen`, `Embedded_Base`, `Embedded_Screen`, `Lamp_Base`, `Lamp_Bulb`, `Headphone`, `HeadphoneStand`, `Cardholder_Base`, and `Card` for the existing scene behavior.
-2. Find the object after the model loads, next to `desk.getObjectByName('Lamp_Base')`:
+1. In Blender, add a top-level object or parent named `Notebook`, place it on the desk, and export `desk-setup.glb` again. Keep the names listed in `DESK_PART_NAMES` in `deskModel.ts`, because the scene looks up the existing objects by those names.
+2. Add `notebook: 'Notebook'` to `DESK_PART_NAMES`, then look it up in `findDeskParts` and return it as an optional part, as the printer and mug are:
 
    ```ts
-   const notebook = desk.getObjectByName('Notebook');
+   notebook: find(DESK_PART_NAMES.notebook),
    ```
+
+   The scene then receives it as `parts.notebook` after the model loads.
 
 3. Top-level objects already receive a staggered pop animation, and their meshes cast shadows. Child meshes pop with their parent. To change the timing, edit the `props` loop in `createPortfolioScene.ts`.
 

@@ -1,9 +1,7 @@
 import * as THREE from 'three';
 import cvPrintUrl from '#lib/assets/ChrisLouwerseCV-print.png?url';
-import {
-	createForegroundPresentation,
-	type SurfaceCorners
-} from './createForegroundPresentation.js';
+import { createForegroundPresentation } from './createForegroundPresentation.js';
+import type { SurfaceCorners } from './screenSurfaces.js';
 
 function createPrintMaterial(aspect: number, anisotropy: number) {
 	const material = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
