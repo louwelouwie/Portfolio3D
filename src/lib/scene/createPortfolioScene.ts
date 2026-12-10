@@ -164,20 +164,32 @@ export function createPortfolioScene(
 	const screenObject = new THREE.Object3D();
 	screenObject.visible = false;
 
-	let focused: FocusTarget | null = null;
-	let lastFocused: ScreenTarget = 'laptop';
-	let focusRequested: FocusTarget | null = null;
+	// Hover and tooltip
 	let hovered: HoverTarget = null;
 	let tooltipAnchor: HoverTarget = null;
 	let lampExitUntil = 0;
 	let hoverTimer: ReturnType<typeof setTimeout> | undefined;
 	let hoverX = 0;
 	let hoverY = 0;
+
+	// Focus: which object the camera is moving to, and how far along it is
+	let focused: FocusTarget | null = null;
+	let lastFocused: ScreenTarget = 'laptop';
+	let focusRequested: FocusTarget | null = null;
+	let focusAmount = 0;
+	let focusFrom = 0;
+	let focusStarted = 0;
+	let focusReady = false;
+	let cameraDistance: number = CAMERA.overviewDistance;
+
+	// Theme and sound
 	let darkMode = initialDarkMode;
 	let themeAmount = initialDarkMode ? 1 : 0;
 	let themeFrom = themeAmount;
 	let themeStarted = 0;
 	let soundEnabled = initialSoundEnabled;
+
+	// Pointer, drag, and touch input
 	let dragMode: 'overview' | 'foreground' | null = null;
 	let dragged = false;
 	let activePointer: number | undefined;
@@ -185,65 +197,63 @@ export function createPortfolioScene(
 	let startY = 0;
 	let lastX = 0;
 	let lastY = 0;
-	let targetYaw = 0;
-	let targetPitch = 0;
-	let targetPan = 0;
-	const viewTarget = new THREE.Vector3();
 	const touchPoints = new Map<number, { x: number; y: number }>();
 	let multiTouch: 'desk' | 'paper' | null = null;
 	let touchPreview = false;
 	let touchPreviewTimer: ReturnType<typeof setTimeout> | undefined;
 	const cursorOffset = new THREE.Vector2();
+
+	// Camera rotation and pan that input aims for
+	let targetYaw = 0;
+	let targetPitch = 0;
+	let targetPan = 0;
+	const viewTarget = new THREE.Vector3();
+
+	// The card or CV paper held in front of the camera
+	let activePresentation:
+		| { target: ForegroundTarget; motion: ReturnType<typeof createForegroundPresentation> }
+		| undefined;
+	let presentationAmount = 0;
+	let presentationFrom = 0;
+	let presentationStarted = 0;
+	let foregroundReady = false;
 	const foregroundRotation = new THREE.Euler(0, 0, 0, 'YXZ');
 	const foregroundQuaternion = new THREE.Quaternion();
 	const foregroundBounds = new THREE.Box3();
 	const paperView = { zoom: 1, pan: new THREE.Vector2() };
-	let foregroundReady = false;
-	let focusReady = false;
-	let restingDevice = false;
+
+	// Hover lifts
 	const lifts: Partial<Record<LiftTarget, Lift>> = {};
 	const liftOf = (target: LiftTarget) => lifts[target]?.amount ?? 0;
-	let laptopTopY = 0;
-	let cameraDistance: number = CAMERA.overviewDistance;
-	let focusAmount = 0;
-	let focusFrom = 0;
-	let focusStarted = 0;
-	let presentationAmount = 0;
-	let presentationFrom = 0;
-	let presentationStarted = 0;
-	let activePresentation:
-		| { target: ForegroundTarget; motion: ReturnType<typeof createForegroundPresentation> }
-		| undefined;
-	let screenSurfaceWidth = 0;
-	let screenSurfaceHeight = 0;
-	let laptop: THREE.Object3D | undefined;
-	let phone: THREE.Object3D | undefined;
-	let embedded: THREE.Object3D | undefined;
-	let phoneScreen: FlatScreen | undefined;
-	let embeddedScreen: FlatScreen | undefined;
+
+	// Parts of the loaded model
 	let desk: THREE.Object3D | undefined;
 	let deskPlate: THREE.Object3D | undefined;
-	let deskPopGroup: THREE.Group | undefined;
+	let laptop: THREE.Object3D | undefined;
+	let screenMesh: THREE.Mesh | undefined;
+	let phone: THREE.Object3D | undefined;
+	let phoneScreen: FlatScreen | undefined;
+	let embedded: THREE.Object3D | undefined;
+	let embeddedScreen: FlatScreen | undefined;
 	let lamp: THREE.Object3D | undefined;
+	let lampBulbMaterial: THREE.MeshStandardMaterial | undefined;
 	let headphone: THREE.Object3D | undefined;
 	let headphoneStand: THREE.Object3D | undefined;
 	let cardHolder: THREE.Object3D | undefined;
-	let mug: THREE.Object3D | undefined;
-	let coffee: ReturnType<typeof createCoffeeInteraction> | undefined;
+	const cardFaces = new Map<CardMeshName, CardFace>();
+	let cardPresentation: ReturnType<typeof createForegroundPresentation> | undefined;
 	let printer: THREE.Object3D | undefined;
 	let printerPaper: ReturnType<typeof createPrinterPaper>;
-	let cardPresentation: ReturnType<typeof createForegroundPresentation> | undefined;
-	const cardFaces = new Map<CardMeshName, CardFace>();
+	let mug: THREE.Object3D | undefined;
+	let coffee: ReturnType<typeof createCoffeeInteraction> | undefined;
+	let laptopTopY = 0;
+
+	// Pop-in animation groups
+	let deskPopGroup: THREE.Group | undefined;
 	let lampPopGroup: THREE.Group | undefined;
 	const propPopGroups: THREE.Group[] = [];
-	let screenMesh: THREE.Mesh | undefined;
-	let lampBulbMaterial: THREE.MeshStandardMaterial | undefined;
-	let disposed = false;
-	let frameId = 0;
-	let lastFrameTime = performance.now();
-	const raycaster = new THREE.Raycaster();
-	const pointer = new THREE.Vector2();
-	const screenPosition = new THREE.Vector3();
+
+	// The laptop screen surface, in the screen mesh's local space and in the world
 	const localScreenCenter = new THREE.Vector3();
 	const localScreenCorners: SurfaceCorners = [
 		new THREE.Vector3(),
@@ -251,11 +261,28 @@ export function createPortfolioScene(
 		new THREE.Vector3(),
 		new THREE.Vector3()
 	];
-	const projectedCorner = new THREE.Vector3();
+	let screenSurfaceWidth = 0;
+	let screenSurfaceHeight = 0;
+	const screenPosition = new THREE.Vector3();
 	const screenOffset = new THREE.Vector3();
+
+	// Tooltip anchors above each object
 	const tooltipPosition = new THREE.Vector3();
 	const lampAnchor = new THREE.Vector3();
 	const headphoneAnchor = new THREE.Vector3();
+	const cardAnchor = new THREE.Vector3();
+	const printerAnchor = new THREE.Vector3();
+
+	// Render loop
+	let disposed = false;
+	let frameId = 0;
+	let lastFrameTime = performance.now();
+	let restingDevice = false;
+
+	// Reused every frame to avoid allocating
+	const raycaster = new THREE.Raycaster();
+	const pointer = new THREE.Vector2();
+	const projectedCorner = new THREE.Vector3();
 	const screenPlane = new THREE.Plane();
 	const screenIntersection = new THREE.Vector3();
 	const screenLocal = new THREE.Vector3();
@@ -272,9 +299,8 @@ export function createPortfolioScene(
 	const flatApproachRotation = new THREE.Quaternion();
 	const lookAtMatrix = new THREE.Matrix4();
 	const inverseRigRotation = new THREE.Quaternion();
-	const cardAnchor = new THREE.Vector3();
-	const printerAnchor = new THREE.Vector3();
 	const maskTriangle = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+
 	const projectQuad = (
 		mesh: THREE.Mesh,
 		corners: SurfaceCorners,
@@ -849,31 +875,35 @@ export function createPortfolioScene(
 			}
 		});
 
-	const render = () => {
-		if (disposed) return;
-		frameId = requestAnimationFrame(render);
-		const now = performance.now();
-		const elapsedFrames = Math.min(now - lastFrameTime, 100) / (1000 / 60);
-		lastFrameTime = now;
-		if (restingDevice) return;
-		const ease = (factor: number) => 1 - (1 - factor) ** elapsedFrames;
-		const liftEase = ease(0.08);
+	/** Scale each object in as the page opens. Returns the lamp's scale, which dims its light. */
+	const updatePopIn = (now: number) => {
 		if (deskPopGroup) pop.update(deskPopGroup, now);
 		let lampPop = 1;
 		for (const group of propPopGroups) {
 			const scale = pop.update(group, now);
 			if (group === lampPopGroup) lampPop = scale;
 		}
-		coffee?.update(now);
+		return lampPop;
+	};
+
+	const updateLifts = (liftEase: number) => {
 		for (const lift of Object.values(lifts)) {
 			lift.amount = THREE.MathUtils.lerp(lift.amount, lift.isRaised() ? lift.height : 0, liftEase);
 			for (const { object, startY } of lift.parts) object.position.y = startY + lift.amount;
 		}
+	};
+
+	/** Start a focus that was requested while another animation was still running. */
+	const startRequestedFocus = () => {
 		if (focusRequested && screenMesh && pop.finished && focusAmount === 0 && !activePresentation) {
 			const requested = focusRequested;
 			focusRequested = null;
 			setFocused(requested);
 		}
+	};
+
+	/** Blend the background and lights between day and night. Returns the blend's progress. */
+	const updateTheme = (now: number, lampPop: number) => {
 		const themeProgress = reducedMotion.matches
 			? 1
 			: smoothstep((now - themeStarted) / CAMERA.themeDuration);
@@ -884,164 +914,140 @@ export function createPortfolioScene(
 		daylight.intensity = THREE.MathUtils.lerp(dayLighting.sunlight, 0, themeAmount);
 		lampLight.intensity = 1.2 * themeAmount * Math.min(lampPop, 1);
 		if (lampBulbMaterial) lampBulbMaterial.emissiveIntensity = 1.6 * themeAmount;
-		if (laptop && screenMesh) {
-			const flatScreen =
-				lastFocused === 'phone'
-					? phoneScreen
-					: lastFocused === 'embedded'
-						? embeddedScreen
-						: undefined;
-			const elapsed = reducedMotion.matches
-				? 1
-				: THREE.MathUtils.clamp((now - focusStarted) / CAMERA.focusDuration, 0, 1);
-			focusAmount = THREE.MathUtils.lerp(
-				focusFrom,
-				focused && !isForegroundTarget(focused) ? 1 : 0,
-				flatScreen ? elapsed : smoothstep(elapsed)
-			);
-			screenMesh.localToWorld(screenPosition.copy(localScreenCenter));
-			screenObject.position.copy(screenPosition).add(screenOffset);
-			const narrow = container.clientWidth < 640;
-			if (flatScreen && focusAmount > 0) {
-				const isPhone = lastFocused === 'phone';
-				flatScreen.mesh.localToWorld(flatScreenPosition.copy(flatScreen.center));
-				flatScreenPosition.y += FLAT_DEVICE_LIFT - liftOf(lastFocused);
-				flatScreenUp.copy(flatScreen.corners[0]).sub(flatScreen.corners[3]);
-				flatScreenUp.transformDirection(flatScreen.mesh.matrixWorld);
-				const halfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-				const phoneFill = narrow ? Math.min(0.84, 1 - 148 / container.clientHeight) : 0.9;
-				const verticalFill = isPhone ? phoneFill : 0.78;
-				const distance = Math.max(
-					isPhone ? 0.07 : 0.06,
-					flatScreen.height / (2 * halfFov * verticalFill),
-					flatScreen.width / (2 * halfFov * camera.aspect * 0.88)
-				);
-				flatEndPosition.copy(flatScreenPosition);
-				flatEndPosition.y += distance;
-				lookAtMatrix.lookAt(flatEndPosition, flatScreenPosition, flatScreenUp);
-				flatEndRotation.setFromRotationMatrix(lookAtMatrix);
+		return themeProgress;
+	};
 
-				// Aim at the screen, approach it on a straight line, then align with its top edge.
-				const aim = smoothstep(focusAmount / CAMERA.flatAimFraction);
-				const travel = smoothstep(
-					(focusAmount - CAMERA.flatAimFraction) / (CAMERA.flatTravelEnd - CAMERA.flatAimFraction)
-				);
-				const align = smoothstep((focusAmount - CAMERA.flatTravelEnd) / (1 - CAMERA.flatTravelEnd));
-				camera.position.copy(flatStartPosition).lerp(flatEndPosition, travel);
-				flatApproachUp.copy(flatScreenPosition).sub(flatStartPosition);
-				flatApproachUp.y = 0;
-				if (flatApproachUp.lengthSq() < 0.000001) flatApproachUp.copy(flatScreenUp);
-				lookAtMatrix.lookAt(camera.position, flatScreenPosition, flatApproachUp.normalize());
-				flatApproachRotation.setFromRotationMatrix(lookAtMatrix);
-				pitch.worldToLocal(camera.position);
-				pitch.getWorldQuaternion(inverseRigRotation).invert();
-				camera.quaternion
-					.copy(flatStartRotation)
-					.slerp(flatApproachRotation, aim)
-					.slerp(flatEndRotation, align)
-					.premultiply(inverseRigRotation);
-			} else {
-				const laptopDistance = Math.max(
-					CAMERA.focusDistance,
-					(CAMERA.focusDistance * (narrow ? CAMERA.phoneFocusAspect : CAMERA.desktopFocusAspect)) /
-						camera.aspect
-				);
-				viewTarget.copy(screenPosition);
-				viewTarget.x += targetPan * (1 - focusAmount);
-				yaw.position.lerp(viewTarget, ease(0.1));
-				cameraDistance = THREE.MathUtils.lerp(CAMERA.overviewDistance, laptopDistance, focusAmount);
-				const cursorWeight =
-					focused || activePresentation || reducedMotion.matches ? 0 : 1 - focusAmount;
-				yaw.rotation.y = THREE.MathUtils.lerp(
-					yaw.rotation.y,
-					targetYaw * (1 - focusAmount) + cursorOffset.x * cursorWeight,
-					ease(CAMERA.rotationLerp)
-				);
-				pitch.rotation.x = THREE.MathUtils.lerp(
-					pitch.rotation.x,
-					targetPitch * (1 - focusAmount) + cursorOffset.y * cursorWeight,
-					ease(CAMERA.rotationLerp)
-				);
-				const cameraHeight = THREE.MathUtils.lerp(
-					narrow ? CAMERA.phoneOverviewHeight : CAMERA.overviewHeight,
-					narrow ? CAMERA.phoneFocusHeight : CAMERA.focusHeight,
-					focusAmount
-				);
-				camera.position.set(0, cameraHeight, cameraDistance);
-				viewTarget.x = yaw.position.x;
-				camera.lookAt(viewTarget);
-			}
-			camera.updateWorldMatrix(true, false);
-			camera.getWorldPosition(cameraWorld);
-			if (activePresentation) {
-				const opening = focused === activePresentation.target;
-				const duration = activePresentation.target === 'printer' ? 1700 : CAMERA.focusDuration;
-				const progress = reducedMotion.matches
-					? 1
-					: THREE.MathUtils.clamp((now - presentationStarted) / duration, 0, 1);
-				presentationAmount = THREE.MathUtils.lerp(presentationFrom, opening ? 1 : 0, progress);
-				activePresentation.motion.update(
-					presentationAmount,
-					camera,
-					foregroundQuaternion.setFromEuler(foregroundRotation),
-					activePresentation.target === 'printer' ? paperView : undefined
-				);
-				foregroundReady = opening && presentationAmount === 1;
-				if (!opening && presentationAmount === 0) {
-					if (presentationFrom >= 0.1)
-						void deskSound.play(
-							activePresentation.target === 'printer' ? 'paper-down' : 'card-down'
-						);
-					activePresentation = undefined;
-				}
-			}
-			daylight.position.set(cameraWorld.x - 0.8, cameraWorld.y + 0.82, cameraWorld.z + 0.2);
-			if (tooltipAnchor === 'lamp') {
-				tooltipPosition.copy(lampAnchor);
-				tooltipPosition.y += liftOf('lamp');
-			} else if (tooltipAnchor === 'phone' && phoneScreen) {
-				phoneScreen.mesh.localToWorld(tooltipPosition.copy(phoneScreen.center));
-				tooltipPosition.y += 0.06;
-			} else if (tooltipAnchor === 'embedded' && embeddedScreen) {
-				embeddedScreen.mesh.localToWorld(tooltipPosition.copy(embeddedScreen.center));
-				tooltipPosition.y += 0.06;
-			} else if (tooltipAnchor === 'headphones' && headphone) {
-				tooltipPosition.copy(headphoneAnchor);
-				tooltipPosition.y += liftOf('headphones');
-			} else if (tooltipAnchor === 'card') {
-				tooltipPosition.copy(cardAnchor);
-				tooltipPosition.y += liftOf('card');
-			} else if (tooltipAnchor === 'printer') {
-				tooltipPosition.copy(printerAnchor);
-				tooltipPosition.y += liftOf('printer');
-			} else if (tooltipAnchor === 'coffee' && mug) {
-				mug.getWorldPosition(tooltipPosition);
-				tooltipPosition.y += 0.075;
-			} else
-				tooltipPosition.set(
-					screenPosition.x,
-					laptopTopY + liftOf('laptop') + 0.06,
-					screenPosition.z
-				);
-			tooltipPosition.project(camera);
-			tooltip.style.left = `${(tooltipPosition.x * 0.5 + 0.5) * container.clientWidth}px`;
-			tooltip.style.top = `${(-tooltipPosition.y * 0.5 + 0.5) * container.clientHeight}px`;
-		} else {
-			camera.position.z = cameraDistance;
-			camera.lookAt(0, 0, 0);
+	/** Fly from the desk view to straight above the phone or embedded screen. */
+	const moveCameraToFlatScreen = (flatScreen: FlatScreen, narrow: boolean) => {
+		const isPhone = lastFocused === 'phone';
+		flatScreen.mesh.localToWorld(flatScreenPosition.copy(flatScreen.center));
+		flatScreenPosition.y += FLAT_DEVICE_LIFT - liftOf(lastFocused);
+		flatScreenUp.copy(flatScreen.corners[0]).sub(flatScreen.corners[3]);
+		flatScreenUp.transformDirection(flatScreen.mesh.matrixWorld);
+		const halfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+		const phoneFill = narrow ? Math.min(0.84, 1 - 148 / container.clientHeight) : 0.9;
+		const verticalFill = isPhone ? phoneFill : 0.78;
+		const distance = Math.max(
+			isPhone ? 0.07 : 0.06,
+			flatScreen.height / (2 * halfFov * verticalFill),
+			flatScreen.width / (2 * halfFov * camera.aspect * 0.88)
+		);
+		flatEndPosition.copy(flatScreenPosition);
+		flatEndPosition.y += distance;
+		lookAtMatrix.lookAt(flatEndPosition, flatScreenPosition, flatScreenUp);
+		flatEndRotation.setFromRotationMatrix(lookAtMatrix);
+
+		// Aim at the screen, approach it on a straight line, then align with its top edge.
+		const aim = smoothstep(focusAmount / CAMERA.flatAimFraction);
+		const travel = smoothstep(
+			(focusAmount - CAMERA.flatAimFraction) / (CAMERA.flatTravelEnd - CAMERA.flatAimFraction)
+		);
+		const align = smoothstep((focusAmount - CAMERA.flatTravelEnd) / (1 - CAMERA.flatTravelEnd));
+		camera.position.copy(flatStartPosition).lerp(flatEndPosition, travel);
+		flatApproachUp.copy(flatScreenPosition).sub(flatStartPosition);
+		flatApproachUp.y = 0;
+		if (flatApproachUp.lengthSq() < 0.000001) flatApproachUp.copy(flatScreenUp);
+		lookAtMatrix.lookAt(camera.position, flatScreenPosition, flatApproachUp.normalize());
+		flatApproachRotation.setFromRotationMatrix(lookAtMatrix);
+		pitch.worldToLocal(camera.position);
+		pitch.getWorldQuaternion(inverseRigRotation).invert();
+		camera.quaternion
+			.copy(flatStartRotation)
+			.slerp(flatApproachRotation, aim)
+			.slerp(flatEndRotation, align)
+			.premultiply(inverseRigRotation);
+	};
+
+	/** Orbit the desk overview, following drag and cursor, or move in on the laptop screen. */
+	const moveDeskCamera = (narrow: boolean, ease: (factor: number) => number) => {
+		const laptopDistance = Math.max(
+			CAMERA.focusDistance,
+			(CAMERA.focusDistance * (narrow ? CAMERA.phoneFocusAspect : CAMERA.desktopFocusAspect)) /
+				camera.aspect
+		);
+		viewTarget.copy(screenPosition);
+		viewTarget.x += targetPan * (1 - focusAmount);
+		yaw.position.lerp(viewTarget, ease(0.1));
+		cameraDistance = THREE.MathUtils.lerp(CAMERA.overviewDistance, laptopDistance, focusAmount);
+		const cursorWeight =
+			focused || activePresentation || reducedMotion.matches ? 0 : 1 - focusAmount;
+		yaw.rotation.y = THREE.MathUtils.lerp(
+			yaw.rotation.y,
+			targetYaw * (1 - focusAmount) + cursorOffset.x * cursorWeight,
+			ease(CAMERA.rotationLerp)
+		);
+		pitch.rotation.x = THREE.MathUtils.lerp(
+			pitch.rotation.x,
+			targetPitch * (1 - focusAmount) + cursorOffset.y * cursorWeight,
+			ease(CAMERA.rotationLerp)
+		);
+		const cameraHeight = THREE.MathUtils.lerp(
+			narrow ? CAMERA.phoneOverviewHeight : CAMERA.overviewHeight,
+			narrow ? CAMERA.phoneFocusHeight : CAMERA.focusHeight,
+			focusAmount
+		);
+		camera.position.set(0, cameraHeight, cameraDistance);
+		viewTarget.x = yaw.position.x;
+		camera.lookAt(viewTarget);
+	};
+
+	/** Bring the card or CV paper toward the camera, or put it back. */
+	const updatePresentation = (now: number) => {
+		if (!activePresentation) return;
+		const opening = focused === activePresentation.target;
+		const duration = activePresentation.target === 'printer' ? 1700 : CAMERA.focusDuration;
+		const progress = reducedMotion.matches
+			? 1
+			: THREE.MathUtils.clamp((now - presentationStarted) / duration, 0, 1);
+		presentationAmount = THREE.MathUtils.lerp(presentationFrom, opening ? 1 : 0, progress);
+		activePresentation.motion.update(
+			presentationAmount,
+			camera,
+			foregroundQuaternion.setFromEuler(foregroundRotation),
+			activePresentation.target === 'printer' ? paperView : undefined
+		);
+		foregroundReady = opening && presentationAmount === 1;
+		if (!opening && presentationAmount === 0) {
+			if (presentationFrom >= 0.1)
+				void deskSound.play(activePresentation.target === 'printer' ? 'paper-down' : 'card-down');
+			activePresentation = undefined;
 		}
-		renderer.render(scene, camera);
-		if (
-			focused &&
-			!focusReady &&
-			(isForegroundTarget(focused) ? foregroundReady : focusAmount === 1)
-		) {
-			focusReady = true;
-			onFocusReady();
-		}
-		onFrame();
-		// Leave the projected iframe alone once the camera and hover lifts have settled.
-		// Repainting WebGL and repositioning the frame during scrolling competes with browser input.
+	};
+
+	const placeTooltip = () => {
+		if (tooltipAnchor === 'lamp') {
+			tooltipPosition.copy(lampAnchor);
+			tooltipPosition.y += liftOf('lamp');
+		} else if (tooltipAnchor === 'phone' && phoneScreen) {
+			phoneScreen.mesh.localToWorld(tooltipPosition.copy(phoneScreen.center));
+			tooltipPosition.y += 0.06;
+		} else if (tooltipAnchor === 'embedded' && embeddedScreen) {
+			embeddedScreen.mesh.localToWorld(tooltipPosition.copy(embeddedScreen.center));
+			tooltipPosition.y += 0.06;
+		} else if (tooltipAnchor === 'headphones' && headphone) {
+			tooltipPosition.copy(headphoneAnchor);
+			tooltipPosition.y += liftOf('headphones');
+		} else if (tooltipAnchor === 'card') {
+			tooltipPosition.copy(cardAnchor);
+			tooltipPosition.y += liftOf('card');
+		} else if (tooltipAnchor === 'printer') {
+			tooltipPosition.copy(printerAnchor);
+			tooltipPosition.y += liftOf('printer');
+		} else if (tooltipAnchor === 'coffee' && mug) {
+			mug.getWorldPosition(tooltipPosition);
+			tooltipPosition.y += 0.075;
+		} else
+			tooltipPosition.set(screenPosition.x, laptopTopY + liftOf('laptop') + 0.06, screenPosition.z);
+		tooltipPosition.project(camera);
+		tooltip.style.left = `${(tooltipPosition.x * 0.5 + 0.5) * container.clientWidth}px`;
+		tooltip.style.top = `${(-tooltipPosition.y * 0.5 + 0.5) * container.clientHeight}px`;
+	};
+
+	/**
+	 * Leave the projected iframe alone once the camera and hover lifts have settled.
+	 * Repainting WebGL and repositioning the frame during scrolling competes with browser input.
+	 */
+	const checkDeviceResting = (themeProgress: number) => {
 		if (
 			focused &&
 			!isForegroundTarget(focused) &&
@@ -1060,6 +1066,62 @@ export function createPortfolioScene(
 					yaw.position.distanceTo(screenPosition) < 0.00002);
 			restingDevice = propsSettled && cameraSettled;
 		}
+	};
+
+	const render = () => {
+		if (disposed) return;
+		frameId = requestAnimationFrame(render);
+		const now = performance.now();
+		const elapsedFrames = Math.min(now - lastFrameTime, 100) / (1000 / 60);
+		lastFrameTime = now;
+		if (restingDevice) return;
+		// Frame-rate independent easing: the same factor per 60 Hz frame at any refresh rate.
+		const ease = (factor: number) => 1 - (1 - factor) ** elapsedFrames;
+		const lampPop = updatePopIn(now);
+		coffee?.update(now);
+		updateLifts(ease(0.08));
+		startRequestedFocus();
+		const themeProgress = updateTheme(now, lampPop);
+		if (laptop && screenMesh) {
+			const flatScreen =
+				lastFocused === 'phone'
+					? phoneScreen
+					: lastFocused === 'embedded'
+						? embeddedScreen
+						: undefined;
+			const elapsed = reducedMotion.matches
+				? 1
+				: THREE.MathUtils.clamp((now - focusStarted) / CAMERA.focusDuration, 0, 1);
+			focusAmount = THREE.MathUtils.lerp(
+				focusFrom,
+				focused && !isForegroundTarget(focused) ? 1 : 0,
+				flatScreen ? elapsed : smoothstep(elapsed)
+			);
+			screenMesh.localToWorld(screenPosition.copy(localScreenCenter));
+			screenObject.position.copy(screenPosition).add(screenOffset);
+			const narrow = container.clientWidth < 640;
+			if (flatScreen && focusAmount > 0) moveCameraToFlatScreen(flatScreen, narrow);
+			else moveDeskCamera(narrow, ease);
+			camera.updateWorldMatrix(true, false);
+			camera.getWorldPosition(cameraWorld);
+			updatePresentation(now);
+			daylight.position.set(cameraWorld.x - 0.8, cameraWorld.y + 0.82, cameraWorld.z + 0.2);
+			placeTooltip();
+		} else {
+			camera.position.z = cameraDistance;
+			camera.lookAt(0, 0, 0);
+		}
+		renderer.render(scene, camera);
+		if (
+			focused &&
+			!focusReady &&
+			(isForegroundTarget(focused) ? foregroundReady : focusAmount === 1)
+		) {
+			focusReady = true;
+			onFocusReady();
+		}
+		onFrame();
+		checkDeviceResting(themeProgress);
 	};
 	render();
 
