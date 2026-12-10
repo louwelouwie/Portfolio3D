@@ -1,6 +1,6 @@
 # Adding desk objects and interactions
 
-The visible setup comes from `static/models/desk-setup.glb`. The Three.js setup is in `src/lib/scene/createPortfolioScene.ts`. The object names it expects are in `src/lib/scene/deskModel.ts`, and the surfaces where HTML is drawn are measured in `src/lib/scene/screenSurfaces.ts`. Tooltip copy is in `src/lib/i18n/language.ts`, and its appearance is in `src/lib/desk/SceneTooltip.svelte`.
+The visible setup comes from `static/models/desk-setup.glb`. The Three.js setup is in `src/lib/scene/createPortfolioScene.ts`. The object names it expects are in `src/lib/scene/deskModel.ts`, and the surfaces where HTML is drawn are measured in `src/lib/scene/screenSurfaces.ts`. Tooltip copy is in `src/lib/language/language.ts`, and its appearance is in `src/lib/desk/SceneTooltip.svelte`.
 
 ## Choose how to build a prop
 
@@ -34,7 +34,7 @@ The existing lamp is the simplest example to follow:
 1. Add `'notebook'` to the `HoverTarget` union near the top of `createPortfolioScene.ts`.
 2. Store the `Notebook` object beside the existing `lamp` variable. In `hitTarget`, test whether the nearest raycast hit is inside that object using `isWithin(hit.object, notebook)`. Do this before the laptop test. The existing screen-plane fallback is specifically for the laptop screen.
 3. In `onPointerUp`, add a branch for `target === 'notebook'` and perform the click action. The `!dragged` guard keeps camera drags from triggering clicks.
-4. In `src/lib/i18n/language.ts`, add English and Dutch tooltip text. In `src/lib/desk/SceneTooltip.svelte`, select that text for `lastTarget === 'notebook'`. `onHoverChange` already controls its fade in and out.
+4. In `src/lib/language/language.ts`, add English and Dutch tooltip text. In `src/lib/desk/SceneTooltip.svelte`, select that text for `lastTarget === 'notebook'`. `onHoverChange` already controls its fade in and out.
 5. Give the tooltip an anchor above the object. Use `new THREE.Box3().setFromObject(notebook)` to find its top, then update the `tooltipPosition` branch in the render loop. If the object moves, recalculate its world position before projecting it with `tooltipPosition.project(camera)`.
 
 ## Add a hover lift

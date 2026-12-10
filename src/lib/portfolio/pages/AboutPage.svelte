@@ -1,6 +1,6 @@
 <script lang="ts">
 	import cvUrl from '#lib/assets/ChrisLouwerseCV.pdf?url';
-	import { copy, type Language } from '#lib/i18n/language.js';
+	import { copy, type Language } from '#lib/language/language.js';
 	import { education, experience } from '#lib/portfolio/content.js';
 	let { language }: { language: Language } = $props();
 	const t = $derived(copy[language]);

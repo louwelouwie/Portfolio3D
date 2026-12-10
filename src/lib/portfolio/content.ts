@@ -1,4 +1,4 @@
-// Portfolio content in English and Dutch. Interface text lives in i18n/language.ts.
+// Portfolio content in English and Dutch. Interface text lives in language/language.ts.
 
 export const experience = [
 	{

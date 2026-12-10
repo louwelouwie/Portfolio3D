@@ -29,7 +29,7 @@ VS Code suggests the extensions listed in [`.vscode/extensions.json`](../.vscode
 | Skills, About, Contact, and Projects pages       | [`src/lib/portfolio/pages/`](../src/lib/portfolio/pages/)                                                                     |
 | Contact destinations shared by the apps and card | [`src/lib/portfolio/contact.ts`](../src/lib/portfolio/contact.ts)                                                             |
 | The contact card layout                          | [`ContactCard.svelte`](../src/lib/desk/ContactCard.svelte)                                                                    |
-| English and Dutch copy                           | [`src/lib/i18n/language.ts`](../src/lib/i18n/language.ts)                                                                     |
+| English and Dutch copy                           | [`src/lib/language/language.ts`](../src/lib/language/language.ts)                                                             |
 | Laptop icons, taskbar, and window behavior       | [Desktop route](../src/routes/desktop/+page.svelte) and [`PortfolioWindow.svelte`](../src/lib/desktop/PortfolioWindow.svelte) |
 | Phone launcher and app history                   | [Phone route](../src/routes/phone/+page.svelte)                                                                               |
 | CV preview and download                          | The PDF and its first-page print image are in [`src/lib/assets/`](../src/lib/assets/).                                        |

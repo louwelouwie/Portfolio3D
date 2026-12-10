@@ -23,8 +23,8 @@
 	import { animateControlPress } from '#lib/desk/animateControlPress.js';
 	import ContactCard from '#lib/desk/ContactCard.svelte';
 	import { readSoundEnabled, saveSoundEnabled, soundStorageKey } from '#lib/desk/sound.js';
-	import { copy } from '#lib/i18n/language.js';
-	import { LanguageState } from '#lib/i18n/languageState.svelte.js';
+	import { copy } from '#lib/language/language.js';
+	import { LanguageState } from '#lib/language/languageState.svelte.js';
 	import { isDeskExitRequest } from '#lib/desk/deskExit.js';
 
 	let container: HTMLDivElement;

@@ -12,8 +12,8 @@
 	import { windowToIcon } from '#lib/desktop/windowToIcon.js';
 	import type { PortfolioAppId } from '#lib/portfolio/apps.js';
 	import { launcherItems } from '#lib/portfolio/launcher.js';
-	import { copy } from '#lib/i18n/language.js';
-	import { LanguageState } from '#lib/i18n/languageState.svelte.js';
+	import { copy } from '#lib/language/language.js';
+	import { LanguageState } from '#lib/language/languageState.svelte.js';
 	import { requestDeskExit } from '#lib/desk/deskExit.js';
 
 	const embedded = page.url.searchParams.has('embedded');

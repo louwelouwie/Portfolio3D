@@ -2,7 +2,7 @@
 	// A portfolio app with page tabs, shared by the laptop window and the phone.
 	// The parent keeps each page's scroll position, so switching apps can restore it.
 	import { onMount, untrack } from 'svelte';
-	import { copy, type Language } from '#lib/i18n/language.js';
+	import { copy, type Language } from '#lib/language/language.js';
 	import type { PortfolioAppId } from './apps.js';
 	import AboutPage from '#lib/portfolio/pages/AboutPage.svelte';
 	import ContactPage from '#lib/portfolio/pages/ContactPage.svelte';

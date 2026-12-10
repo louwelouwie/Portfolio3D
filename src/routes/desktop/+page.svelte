@@ -12,8 +12,8 @@
 		saveWindowMaximized,
 		windowModeKey
 	} from '#lib/desktop/windowState.js';
-	import { copy } from '#lib/i18n/language.js';
-	import { LanguageState } from '#lib/i18n/languageState.svelte.js';
+	import { copy } from '#lib/language/language.js';
+	import { LanguageState } from '#lib/language/languageState.svelte.js';
 	import { requestDeskExit } from '#lib/desk/deskExit.js';
 	import { readIconPosition, type IconPosition } from '#lib/desktop/iconPosition.js';
 	import { iconSize, placeIcon } from '#lib/desktop/iconLayout.js';

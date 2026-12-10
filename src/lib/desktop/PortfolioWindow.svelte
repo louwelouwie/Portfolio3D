@@ -4,7 +4,7 @@
 	import PortfolioApp from '#lib/portfolio/PortfolioApp.svelte';
 	import type { PortfolioAppId } from '#lib/portfolio/apps.js';
 	import { windowToIcon } from './windowToIcon.js';
-	import { copy, type Language } from '#lib/i18n/language.js';
+	import { copy, type Language } from '#lib/language/language.js';
 	type Rectangle = { x: number; y: number; width: number; height: number };
 	type Gesture = { kind: 'drag' | 'resize'; edge: string; x: number; y: number; rect: Rectangle };
 	const taskbarHeight = 48;

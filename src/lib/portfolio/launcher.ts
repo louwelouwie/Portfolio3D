@@ -1,6 +1,6 @@
 import cvUrl from '#lib/assets/ChrisLouwerseCV.pdf?url';
 import { contactLinks } from './contact.js';
-import { copy, type Language } from '#lib/i18n/language.js';
+import { copy, type Language } from '#lib/language/language.js';
 import { portfolioApps, type PortfolioAppId } from './apps.js';
 
 export const projectLinks = {

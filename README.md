@@ -25,7 +25,7 @@ The home page renders the desk with Three.js. The laptop, phone, and embedded di
 | [`src/lib/desk/`](src/lib/desk/)                 | Controls, tooltips, and contact card drawn over the desk                     |
 | [`src/lib/desktop/`](src/lib/desktop/)           | Laptop desktop and phone home screen: icons and windows                      |
 | [`src/lib/portfolio/`](src/lib/portfolio/)       | Portfolio content, links, and the About, Skills, Projects, and Contact pages |
-| [`src/lib/i18n/`](src/lib/i18n/)                 | English and Dutch interface text and the language setting                    |
+| [`src/lib/language/`](src/lib/language/)         | English and Dutch interface text and the language setting                    |
 | [`static/models/desk-setup.glb`](static/models/) | The desk model exported from Blender                                         |
 
 ## Documentation

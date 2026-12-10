@@ -4,8 +4,8 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { copy } from '#lib/i18n/language.js';
-	import { LanguageState } from '#lib/i18n/languageState.svelte.js';
+	import { copy } from '#lib/language/language.js';
+	import { LanguageState } from '#lib/language/languageState.svelte.js';
 	import { requestDeskExit } from '#lib/desk/deskExit.js';
 
 	const embedded = page.url.searchParams.has('embedded');
