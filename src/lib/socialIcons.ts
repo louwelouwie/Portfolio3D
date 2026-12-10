@@ -1,4 +1,4 @@
-// Bootstrap Icons, copyright 2019?2024 The Bootstrap Authors (MIT).
+// Bootstrap Icons, copyright 2019–2024 The Bootstrap Authors (MIT).
 // https://github.com/twbs/icons/blob/v1.13.1/LICENSE
 export const socialIconPaths = {
 	github:

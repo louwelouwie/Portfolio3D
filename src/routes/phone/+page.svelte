@@ -120,7 +120,6 @@
 					{id}
 					{item}
 					dragHint={t.dragHint}
-					unavailableHint={t.shortcutUnavailable}
 					darkMode={false}
 					startX={x}
 					startY={y}

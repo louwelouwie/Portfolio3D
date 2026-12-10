@@ -22,7 +22,6 @@
 		id,
 		item,
 		dragHint,
-		unavailableHint,
 		darkMode,
 		startX,
 		startY,
@@ -34,7 +33,6 @@
 		id: string;
 		item: LauncherItem;
 		dragHint: string;
-		unavailableHint: string;
 		darkMode: boolean;
 		startX: number;
 		startY: number;
@@ -46,7 +44,6 @@
 
 	const href = $derived(item.kind === 'shortcut' ? item.href : undefined);
 	const download = $derived(item.kind === 'shortcut' ? item.download : undefined);
-	const unavailable = $derived(item.kind === 'shortcut' && !href);
 	let button = $state<HTMLElement>();
 	let x = $state(0);
 	let y = $state(0);
@@ -177,8 +174,7 @@
 	data-desktop-icon={id}
 	role={href ? 'link' : 'button'}
 	aria-label={item.label}
-	aria-disabled={unavailable || undefined}
-	title={`${item.label} — ${unavailable ? unavailableHint : dragHint}`}
+	title={`${item.label} — ${dragHint}`}
 	class={`group absolute flex touch-none flex-col items-center gap-1 rounded-xl p-1 text-center text-white transition-[background-color,box-shadow,translate,scale] duration-200 ease-out select-none focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none motion-reduce:transition-none ${dragging ? 'z-30 scale-105 cursor-grabbing bg-white/20 shadow-lg' : 'z-10 cursor-grab hover:-translate-y-1 hover:scale-105 hover:bg-white/15 hover:shadow-md'}`}
 	style={`width:${width}px;height:${height}px;left:${x}px;top:${y}px;visibility:${positioned ? 'visible' : 'hidden'};`}
 	onpointerdown={startDrag}
