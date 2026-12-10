@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The phone: a home screen of app icons, one open app at a time, and a list of recently opened apps.
+	// The phone: a home screen of app and profile icons, one open app at a time, and recent apps.
 	// With ?embedded=1 it is the screen of the phone on the desk; otherwise it is a normal page.
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -33,7 +33,12 @@
 	let launcherWidth = $state(0);
 	let launcherHeight = $state(0);
 	const iconWidth = $derived(Math.floor(launcherWidth / 3));
-	const icons = $derived(launcherItems(language.current).filter((item) => item.kind === 'app'));
+	// The apps plus the profile links. The laptop also has the CV, email, and project shortcuts.
+	const icons = $derived(
+		launcherItems(language.current).filter(
+			(item) => item.kind === 'app' || item.id === 'github' || item.id === 'linkedin'
+		)
+	);
 	const iconHeight = $derived(
 		Math.min(iconSize, Math.floor(launcherHeight / Math.ceil(icons.length / 3)))
 	);
