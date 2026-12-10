@@ -1,119 +1,92 @@
 export type Language = 'en' | 'nl';
 
-/** Interface text in English and Dutch. The visitor's current choice lives in LanguageState. */
-export const copy = {
-	en: {
-		role: 'Software developer',
-		heroLine: 'I build software and interactive web experiences.',
-		heroDescription: 'This is where I share projects, experiments, and what I learn along the way.',
-		lampToLight: 'Turn lamp off',
-		lampToDark: 'Turn lamp on',
-		laptopZoom: 'View portfolio',
-		phoneZoom: 'View portfolio',
-		embeddedZoom: 'View embedded display',
-		headphonesOn: 'Turn sound on',
-		headphonesOff: 'Turn sound off',
-		cardView: 'View contact details',
-		coffeeSip: 'Take a sip',
-		printerPrint: 'Print CV',
-		downloadCv: 'Download CV',
-		phoneNavigation: 'Phone navigation',
-		phoneHistory: 'History',
-		phoneHome: 'Home',
-		phoneBack: 'Back',
-		phoneNoHistory: 'No apps opened yet',
-		backToDesk: 'Back to desk',
-		lightMode: 'Light mode',
-		darkMode: 'Dark mode',
-		soundOn: 'Sound on',
-		soundOff: 'Sound off',
-		changeLanguage: 'Switch to Dutch',
-		quickControls: 'Quick controls',
-		panLeft: 'Pan left',
-		panRight: 'Pan right',
-		emailShortcut: 'Email',
-		cvShortcut: 'CV',
-		objectControls: 'Explore objects',
-		sceneError: 'The 3D scene could not load.',
-		openPortfolioPage: 'Open the portfolio page',
-		dragHint: 'drag to move',
-		portfolio: 'Portfolio',
-		openPortfolio: 'Open portfolio',
-		closeWindow: 'Close window',
-		appScroll: 'Scroll page',
-		minimizeWindow: 'Minimize window',
-		restoreWindow: 'Restore window',
-		maximizeWindow: 'Maximize window',
-		about: 'About',
-		contact: 'Contact',
-		skills: 'Skills',
-		projects: 'Projects',
-		aboutBody:
-			'I build software for the web, mobile devices, and embedded systems. I also use Blender to make 3D assets for my interactive projects.',
-		experience: 'Internships',
-		education: 'Education',
-		viewProject: 'View project',
-		connectHeading: 'Let’s connect',
-		connectBody:
-			'For professional enquiries or collaboration opportunities, please contact me by email.',
-		emailMe: 'Email me',
-		portfolioNavigation: 'Portfolio pages'
+/** Interface text, with each line's English and Dutch side by side. */
+const text = {
+	// Hero
+	role: { en: 'Software developer', nl: 'Softwareontwikkelaar' },
+	heroLine: {
+		en: 'I build software and interactive web experiences.',
+		nl: 'Ik bouw software en interactieve webervaringen.'
 	},
-	nl: {
-		role: 'Softwareontwikkelaar',
-		heroLine: 'Ik bouw software en interactieve webervaringen.',
-		heroDescription: 'Hier deel ik projecten, experimenten en wat ik onderweg leer.',
-		lampToLight: 'Zet lamp uit',
-		lampToDark: 'Zet lamp aan',
-		laptopZoom: 'Bekijk portfolio',
-		phoneZoom: 'Bekijk portfolio',
-		embeddedZoom: 'Bekijk het embedded scherm',
-		headphonesOn: 'Zet geluid aan',
-		headphonesOff: 'Zet geluid uit',
-		cardView: 'Bekijk contactgegevens',
-		coffeeSip: 'Neem een slok',
-		printerPrint: 'Print cv',
-		downloadCv: 'Download cv',
-		phoneNavigation: 'Telefoonnavigatie',
-		phoneHistory: 'Geschiedenis',
-		phoneHome: 'Startscherm',
-		phoneBack: 'Terug',
-		phoneNoHistory: 'Nog geen apps geopend',
-		backToDesk: 'Terug naar bureau',
-		lightMode: 'Lichte modus',
-		darkMode: 'Donkere modus',
-		soundOn: 'Geluid aan',
-		soundOff: 'Geluid uit',
-		changeLanguage: 'Switch to English',
-		quickControls: 'Snelle bediening',
-		panLeft: 'Schuif naar links',
-		panRight: 'Schuif naar rechts',
-		emailShortcut: 'E-mail',
-		cvShortcut: 'Cv',
-		objectControls: 'Objecten verkennen',
-		sceneError: 'De 3D-scène kon niet worden geladen.',
-		openPortfolioPage: 'Open de portfoliopagina',
-		dragHint: 'sleep om te verplaatsen',
-		portfolio: 'Portfolio',
-		openPortfolio: 'Open portfolio',
-		closeWindow: 'Sluit venster',
-		appScroll: 'Scrol door pagina',
-		minimizeWindow: 'Minimaliseer venster',
-		restoreWindow: 'Herstel venster',
-		maximizeWindow: 'Maximaliseer venster',
-		about: 'Over mij',
-		contact: 'Contact',
-		skills: 'Vaardigheden',
-		projects: 'Projecten',
-		aboutBody:
-			'Ik bouw software voor het web, mobiele apparaten en embedded systemen. Voor mijn interactieve projecten maak ik ook 3D-modellen in Blender.',
-		experience: 'Stages',
-		education: 'Opleidingen',
-		viewProject: 'Bekijk project',
-		connectHeading: 'Laten we kennismaken',
-		connectBody:
-			'Voor zakelijke vragen of mogelijkheden tot samenwerking kunt u per e-mail contact met mij opnemen.',
-		emailMe: 'Mail mij',
-		portfolioNavigation: 'Portfoliopagina’s'
-	}
-} as const;
+	heroDescription: {
+		en: 'This is where I share projects, experiments, and what I learn along the way.',
+		nl: 'Hier deel ik projecten, experimenten en wat ik onderweg leer.'
+	},
+
+	// Desk tooltips
+	laptopZoom: { en: 'View portfolio', nl: 'Bekijk portfolio' },
+	phoneZoom: { en: 'View portfolio', nl: 'Bekijk portfolio' },
+	embeddedZoom: { en: 'View embedded display', nl: 'Bekijk het embedded scherm' },
+	lampToLight: { en: 'Turn lamp off', nl: 'Zet lamp uit' },
+	lampToDark: { en: 'Turn lamp on', nl: 'Zet lamp aan' },
+	headphonesOn: { en: 'Turn sound on', nl: 'Zet geluid aan' },
+	headphonesOff: { en: 'Turn sound off', nl: 'Zet geluid uit' },
+	cardView: { en: 'View contact details', nl: 'Bekijk contactgegevens' },
+	printerPrint: { en: 'Print CV', nl: 'Print cv' },
+	coffeeSip: { en: 'Take a sip', nl: 'Neem een slok' },
+
+	// Desk controls
+	objectControls: { en: 'Explore objects', nl: 'Objecten verkennen' },
+	openPortfolio: { en: 'Open portfolio', nl: 'Open portfolio' },
+	backToDesk: { en: 'Back to desk', nl: 'Terug naar bureau' },
+	quickControls: { en: 'Quick controls', nl: 'Snelle bediening' },
+	lightMode: { en: 'Light mode', nl: 'Lichte modus' },
+	darkMode: { en: 'Dark mode', nl: 'Donkere modus' },
+	soundOn: { en: 'Sound on', nl: 'Geluid aan' },
+	soundOff: { en: 'Sound off', nl: 'Geluid uit' },
+	changeLanguage: { en: 'Switch to Dutch', nl: 'Switch to English' },
+	panLeft: { en: 'Pan left', nl: 'Schuif naar links' },
+	panRight: { en: 'Pan right', nl: 'Schuif naar rechts' },
+	downloadCv: { en: 'Download CV', nl: 'Download cv' },
+	sceneError: { en: 'The 3D scene could not load.', nl: 'De 3D-scène kon niet worden geladen.' },
+	openPortfolioPage: { en: 'Open the portfolio page', nl: 'Open de portfoliopagina' },
+
+	// Laptop desktop and windows
+	dragHint: { en: 'drag to move', nl: 'sleep om te verplaatsen' },
+	emailShortcut: { en: 'Email', nl: 'E-mail' },
+	cvShortcut: { en: 'CV', nl: 'Cv' },
+	closeWindow: { en: 'Close window', nl: 'Sluit venster' },
+	minimizeWindow: { en: 'Minimize window', nl: 'Minimaliseer venster' },
+	restoreWindow: { en: 'Restore window', nl: 'Herstel venster' },
+	maximizeWindow: { en: 'Maximize window', nl: 'Maximaliseer venster' },
+
+	// Phone
+	portfolio: { en: 'Portfolio', nl: 'Portfolio' },
+	phoneNavigation: { en: 'Phone navigation', nl: 'Telefoonnavigatie' },
+	phoneHome: { en: 'Home', nl: 'Startscherm' },
+	phoneBack: { en: 'Back', nl: 'Terug' },
+	phoneHistory: { en: 'History', nl: 'Geschiedenis' },
+	phoneNoHistory: { en: 'No apps opened yet', nl: 'Nog geen apps geopend' },
+
+	// Portfolio pages
+	portfolioNavigation: { en: 'Portfolio pages', nl: 'Portfoliopagina’s' },
+	appScroll: { en: 'Scroll page', nl: 'Scrol door pagina' },
+	about: { en: 'About', nl: 'Over mij' },
+	skills: { en: 'Skills', nl: 'Vaardigheden' },
+	projects: { en: 'Projects', nl: 'Projecten' },
+	contact: { en: 'Contact', nl: 'Contact' },
+	aboutBody: {
+		en: 'I build software for the web, mobile devices, and embedded systems. I also use Blender to make 3D assets for my interactive projects.',
+		nl: 'Ik bouw software voor het web, mobiele apparaten en embedded systemen. Voor mijn interactieve projecten maak ik ook 3D-modellen in Blender.'
+	},
+	experience: { en: 'Internships', nl: 'Stages' },
+	education: { en: 'Education', nl: 'Opleidingen' },
+	viewProject: { en: 'View project', nl: 'Bekijk project' },
+	connectHeading: { en: 'Let’s connect', nl: 'Laten we kennismaken' },
+	connectBody: {
+		en: 'For professional enquiries or collaboration opportunities, please contact me by email.',
+		nl: 'Voor zakelijke vragen of mogelijkheden tot samenwerking kunt u per e-mail contact met mij opnemen.'
+	},
+	emailMe: { en: 'Email me', nl: 'Mail mij' }
+} satisfies Record<string, Record<Language, string>>;
+
+type Copy = { [Key in keyof typeof text]: string };
+
+function textIn(language: Language): Copy {
+	return Object.fromEntries(
+		Object.entries(text).map(([key, value]) => [key, value[language]])
+	) as Copy;
+}
+
+/** The interface text per language, e.g. `copy.nl.backToDesk`. The current choice lives in LanguageState. */
+export const copy: Record<Language, Copy> = { en: textIn('en'), nl: textIn('nl') };
