@@ -42,9 +42,7 @@ When updating the CV, replace `ChrisLouwerseCV.pdf` and export its first page as
 
 The home route starts the [Three.js scene](../src/lib/scene/createPortfolioScene.ts) and projects the device screens onto the named meshes in [`desk-setup.glb`](../static/models/desk-setup.glb). See [Adding desk objects and interactions](scene-interactions.md) for the export and hover workflow.
 
-The desk lighting follows sunrise and sunset in the Netherlands until the visitor changes it for that tab session. The laptop and phone interfaces use their own light theme. The embedded display is served at `/game`. The runner code is in [`RunnerGame.svelte`](../src/lib/components/RunnerGame.svelte) and [`src/lib/game/runner.ts`](../src/lib/game/runner.ts).
-
-Older desk models and the original game icon are still in `static/`. The earlier HTML prototypes are in `references/`.
+The desk lighting follows sunrise and sunset in the Netherlands until the visitor changes it for that tab session. The laptop and phone interfaces use their own light theme. The embedded display shows the placeholder page in the [game route](../src/routes/game/+page.svelte).
 
 ## Deploy to Vercel
 

@@ -48,4 +48,4 @@ Declare `notebookLift` outside the render loop, as the laptop's `lift` is. If th
 
 ## Edit the contact card
 
-All three card faces use the markup in `src/lib/components/ContactCard.svelte`. The wrapper in `src/routes/+page.svelte` sets the layout width with `w-[450px]`. Its height comes from the proportions of each mesh, so the card content can fill it with `w-full h-full`. Replace the `CL` placeholder with your photo and update the example links in `src/lib/contact.ts`. Clicking the holder brings the front card forward, where its links become interactive.
+All three card faces use the markup in `src/lib/components/ContactCard.svelte`. The wrapper in `src/routes/+page.svelte` sets the layout width with `w-[450px]`. Its height comes from the proportions of each mesh, so the card content can fill it with `w-full h-full`. The photo is `src/lib/assets/CV-Photo.png`, and the links come from `src/lib/contact.ts`. Clicking the holder brings the front card forward, where its links become interactive.
