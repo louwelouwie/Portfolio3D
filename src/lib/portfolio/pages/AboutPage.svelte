@@ -3,7 +3,7 @@
 	import { copy, type Language } from '#lib/i18n/language.js';
 	import { education, experience } from '#lib/portfolio/content.js';
 	let { language }: { language: Language } = $props();
-	let t = $derived(copy[language]);
+	const t = $derived(copy[language]);
 </script>
 
 <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">

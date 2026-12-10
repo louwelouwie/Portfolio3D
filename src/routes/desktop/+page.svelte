@@ -1,4 +1,6 @@
 <script lang="ts">
+	// The laptop desktop: draggable icons, a portfolio window, and a taskbar.
+	// With ?embedded=1 it is the screen of the laptop on the desk; otherwise it is a normal page.
 	import PortfolioWindow from '#lib/desktop/PortfolioWindow.svelte';
 	import DesktopIcon from '#lib/desktop/DesktopIcon.svelte';
 	import { resolve } from '$app/paths';

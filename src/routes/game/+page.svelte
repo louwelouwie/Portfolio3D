@@ -1,4 +1,5 @@
 <script lang="ts">
+	// A placeholder for the embedded board's display.
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';

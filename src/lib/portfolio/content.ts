@@ -1,3 +1,5 @@
+// Portfolio content in English and Dutch. Interface text lives in i18n/language.ts.
+
 export const experience = [
 	{
 		organization: 'Gemini Embedded Technology',

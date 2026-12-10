@@ -1,4 +1,6 @@
 <script lang="ts">
+	// The phone: a home screen of app icons, one open app at a time, and a list of recently opened apps.
+	// With ?embedded=1 it is the screen of the phone on the desk; otherwise it is a normal page.
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';

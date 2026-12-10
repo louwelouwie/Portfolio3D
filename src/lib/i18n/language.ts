@@ -8,10 +8,6 @@ const text = {
 		en: 'I build software and interactive web experiences.',
 		nl: 'Ik bouw software en interactieve webervaringen.'
 	},
-	heroDescription: {
-		en: 'This is where I share projects, experiments, and what I learn along the way.',
-		nl: 'Hier deel ik projecten, experimenten en wat ik onderweg leer.'
-	},
 
 	// Desk tooltips
 	laptopZoom: { en: 'View portfolio', nl: 'Bekijk portfolio' },

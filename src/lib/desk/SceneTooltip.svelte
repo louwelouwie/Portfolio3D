@@ -19,7 +19,28 @@
 		focused: boolean;
 		language: Language;
 	} = $props();
-	let t = $derived(copy[language]);
+	const t = $derived(copy[language]);
+	// The lamp and headphones describe what a click will change, so their text follows the current state.
+	const text = $derived.by(() => {
+		switch (lastTarget) {
+			case 'lamp':
+				return darkMode ? t.lampToLight : t.lampToDark;
+			case 'headphones':
+				return soundEnabled ? t.headphonesOff : t.headphonesOn;
+			case 'card':
+				return t.cardView;
+			case 'coffee':
+				return t.coffeeSip;
+			case 'printer':
+				return t.printerPrint;
+			case 'phone':
+				return t.phoneZoom;
+			case 'embedded':
+				return t.embeddedZoom;
+			default:
+				return t.laptopZoom;
+		}
+	});
 </script>
 
 <div
@@ -30,24 +51,6 @@
 	<div
 		class={`rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap shadow-lg ring-1 transition-all duration-300 ease-out ${darkMode ? 'bg-[#10264a]/95 text-white ring-blue-300/25' : 'bg-white/95 text-[#10223d] ring-blue-100'} ${hovered && !focused ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
 	>
-		{lastTarget === 'lamp'
-			? darkMode
-				? t.lampToLight
-				: t.lampToDark
-			: lastTarget === 'headphones'
-				? soundEnabled
-					? t.headphonesOff
-					: t.headphonesOn
-				: lastTarget === 'card'
-					? t.cardView
-					: lastTarget === 'coffee'
-						? t.coffeeSip
-						: lastTarget === 'printer'
-							? t.printerPrint
-							: lastTarget === 'phone'
-								? t.phoneZoom
-								: lastTarget === 'embedded'
-									? t.embeddedZoom
-									: t.laptopZoom}
+		{text}
 	</div>
 </div>

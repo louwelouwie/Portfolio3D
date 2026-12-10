@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 
+/**
+ * Click the mug to take a sip: it lifts and tilts toward the camera, the coffee level drops a
+ * little, and it is set back down. `pivot` is the mug's pop-in group, so it tilts from its base.
+ */
 export function createCoffeeInteraction(
 	pivot: THREE.Group,
 	fluid: THREE.Object3D,

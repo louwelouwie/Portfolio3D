@@ -18,8 +18,8 @@
 		language: Language;
 		onTogglePortfolio: () => void;
 	} = $props();
-	let t = $derived(copy[language]);
-	let label = $derived(focused ? t.backToDesk : t.openPortfolio);
+	const t = $derived(copy[language]);
+	const label = $derived(focused ? t.backToDesk : t.openPortfolio);
 </script>
 
 <nav aria-label={t.objectControls} class="flex items-center">

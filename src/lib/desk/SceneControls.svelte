@@ -22,7 +22,7 @@
 		onToggleSound: () => void;
 		onToggleLanguage: () => void;
 	} = $props();
-	let t = $derived(copy[language]);
+	const t = $derived(copy[language]);
 </script>
 
 <nav

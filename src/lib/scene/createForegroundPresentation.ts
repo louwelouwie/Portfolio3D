@@ -1,8 +1,14 @@
 import * as THREE from 'three';
 import type { SurfaceCorners } from './screenSurfaces.js';
 
+/** Zoom and pan applied while the CV paper is held up. */
 type PresentationView = { zoom: number; pan: THREE.Vector2 };
 
+/**
+ * Lift a mesh out of its holder and hold it up in front of the camera, as with the contact card and
+ * the CV paper. At progress 0 the mesh rests in its holder; at 1 it faces the camera and fills the
+ * given share of the view. While held, it moves to the foreground group and draws on top of the desk.
+ */
 export function createForegroundPresentation(
 	mesh: THREE.Mesh,
 	[topLeft, topRight, bottomRight, bottomLeft]: SurfaceCorners,
@@ -54,6 +60,7 @@ export function createForegroundPresentation(
 			holderPosition.copy(localPosition);
 			if (ejectEnd)
 				holderPosition.z += ejectDistance * THREE.MathUtils.smoothstep(progress, 0, ejectEnd);
+			// With an eject distance, the mesh first slides out of its holder, as paper leaves a printer.
 			const travel = THREE.MathUtils.smoothstep(progress, ejectEnd, 1);
 			if (!travel) {
 				if (mesh.parent !== holder) {

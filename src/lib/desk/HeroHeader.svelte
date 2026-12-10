@@ -2,7 +2,7 @@
 	import { copy, type Language } from '#lib/i18n/language.js';
 	let { darkMode, focused, language }: { darkMode: boolean; focused: boolean; language: Language } =
 		$props();
-	let t = $derived(copy[language]);
+	const t = $derived(copy[language]);
 </script>
 
 <header
@@ -26,10 +26,4 @@
 	>
 		{t.heroLine}
 	</p>
-	<!-- <div class={`mt-5 h-1 w-12 rounded-full ${darkMode ? 'bg-blue-400' : 'bg-blue-700'}`}></div> -->
-	<!-- <p
-		class={`mt-4 max-w-sm text-sm leading-relaxed font-medium sm:text-base ${darkMode ? 'text-blue-100' : 'text-slate-800'}`}
-	>
-		{t.heroDescription}
-	</p> -->
 </header>

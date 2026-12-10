@@ -1,4 +1,7 @@
 <script lang="ts">
+	// The home page: the 3D desk, the controls over it, and the device pages projected onto its screens.
+	// The Three.js scene runs on its own (see createPortfolioScene.ts); this page passes it settings and
+	// places the HTML layers where the scene reports each screen and card face to be every frame.
 	import { onMount, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -44,9 +47,28 @@
 	let soundEnabled = $state(false);
 	const language = new LanguageState();
 	const t = $derived(copy[language.current]);
-	let laptopScreen = $state<HTMLIFrameElement>();
-	let phoneScreen = $state<HTMLIFrameElement>();
-	let embeddedScreen = $state<HTMLIFrameElement>();
+	// The pages shown on the device screens. Each loads once and stays mounted; the scene moves it.
+	const deviceScreens = [
+		{
+			target: 'laptop',
+			src: `${resolve('/desktop')}?closed=1&embedded=1`,
+			title: () => 'Laptop desktop',
+			shape: ''
+		},
+		{
+			target: 'phone',
+			src: `${resolve('/phone')}?embedded=1`,
+			title: () => 'Phone portfolio',
+			shape: 'rounded-[14px]'
+		},
+		{
+			target: 'embedded',
+			src: `${resolve('/game')}?embedded=1`,
+			title: () => t.embeddedZoom,
+			shape: ''
+		}
+	] as const;
+	let screenFrames = $state<Partial<Record<ScreenTarget, HTMLIFrameElement>>>({});
 	const screenTransforms = new WeakMap<HTMLIFrameElement, string>();
 	let cardElements = $state<Partial<Record<CardMeshName, HTMLDivElement>>>({});
 	let cardInForeground = $state(false);
@@ -57,6 +79,8 @@
 	let returningToDesk = false;
 	let returnTimeout: ReturnType<typeof setTimeout> | undefined;
 
+	// Focus is stored in shallow history, so the browser's back button returns to the desk.
+	// Only the history entry and the scene are tracked; the rest is read without subscribing.
 	$effect(() => {
 		const target = page.state.deskFocus;
 		const currentScene = scene;
@@ -152,9 +176,7 @@
 	}
 
 	function syncSurfaces() {
-		syncScreen('laptop', laptopScreen);
-		syncScreen('phone', phoneScreen);
-		syncScreen('embedded', embeddedScreen);
+		for (const { target } of deviceScreens) syncScreen(target, screenFrames[target]);
 		for (const name of CARD_MESH_NAMES) {
 			const element = cardElements[name];
 			if (!element) continue;
@@ -193,9 +215,7 @@
 		const onMessage = (event: MessageEvent) => {
 			if (
 				isDeskExitRequest(event) &&
-				[laptopScreen, phoneScreen, embeddedScreen].some(
-					(iframe) => event.source === iframe?.contentWindow
-				)
+				Object.values(screenFrames).some((iframe) => event.source === iframe?.contentWindow)
 			)
 				void exitToDesk();
 		};
@@ -397,40 +417,21 @@
 		class="pointer-events-none absolute inset-0 z-[5]"
 		style:mask-image={foregroundMaskPath ? 'url(#foreground-object-mask)' : undefined}
 	>
-		<!-- The iframe becomes an interactive desktop in laptop focus. -->
-		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-		<iframe
-			bind:this={laptopScreen}
-			src={`${resolve('/desktop')}?closed=1&embedded=1`}
-			title="Laptop desktop"
-			aria-hidden={focused !== 'laptop'}
-			inert={focused !== 'laptop' || !closeupReady}
-			tabindex={focused === 'laptop' && closeupReady ? undefined : -1}
-			class={`laptop-screen absolute top-0 left-0 border-0 transition-opacity duration-500 motion-reduce:transition-none ${screenReady.laptop ? 'visible' : 'invisible'} ${focused && focused !== 'laptop' ? 'opacity-0' : 'opacity-100'} ${focused === 'laptop' && closeupReady ? 'pointer-events-auto' : 'pointer-events-none'}`}
-			style={`width:${DEVICE_SCREENS.laptop.width}px;height:${DEVICE_SCREENS.laptop.height}px;transform-origin:top left;`}
-		></iframe>
-		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-		<iframe
-			bind:this={phoneScreen}
-			src={`${resolve('/phone')}?embedded=1`}
-			title="Phone portfolio"
-			aria-hidden={focused !== 'phone'}
-			inert={focused !== 'phone' || !closeupReady}
-			tabindex={focused === 'phone' && closeupReady ? undefined : -1}
-			class={`absolute top-0 left-0 rounded-[14px] border-0 transition-opacity duration-500 motion-reduce:transition-none ${screenReady.phone ? 'visible' : 'invisible'} ${focused && focused !== 'phone' ? 'opacity-0' : 'opacity-100'} ${focused === 'phone' && closeupReady ? 'pointer-events-auto' : 'pointer-events-none'}`}
-			style={`width:${DEVICE_SCREENS.phone.width}px;height:${DEVICE_SCREENS.phone.height}px;transform-origin:top left;`}
-		></iframe>
-		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-		<iframe
-			bind:this={embeddedScreen}
-			src={`${resolve('/game')}?embedded=1`}
-			title={t.embeddedZoom}
-			aria-hidden={focused !== 'embedded'}
-			inert={focused !== 'embedded' || !closeupReady}
-			tabindex={focused === 'embedded' && closeupReady ? undefined : -1}
-			class={`absolute top-0 left-0 border-0 transition-opacity duration-500 motion-reduce:transition-none ${screenReady.embedded ? 'visible' : 'invisible'} ${focused && focused !== 'embedded' ? 'opacity-0' : 'opacity-100'} ${focused === 'embedded' && closeupReady ? 'pointer-events-auto' : 'pointer-events-none'}`}
-			style={`width:${DEVICE_SCREENS.embedded.width}px;height:${DEVICE_SCREENS.embedded.height}px;transform-origin:top left;`}
-		></iframe>
+		<!-- Each page becomes interactive once the camera has finished moving to its device. -->
+		{#each deviceScreens as { target, src, title, shape } (target)}
+			{@const active = focused === target && closeupReady}
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<iframe
+				bind:this={screenFrames[target]}
+				{src}
+				title={title()}
+				aria-hidden={focused !== target}
+				inert={!active}
+				tabindex={active ? undefined : -1}
+				class={`absolute top-0 left-0 border-0 transition-opacity duration-500 motion-reduce:transition-none ${shape} ${screenReady[target] ? 'visible' : 'invisible'} ${focused && focused !== target ? 'opacity-0' : 'opacity-100'} ${active ? 'pointer-events-auto' : 'pointer-events-none'}`}
+				style={`width:${DEVICE_SCREENS[target].width}px;height:${DEVICE_SCREENS[target].height}px;transform-origin:top left;`}
+			></iframe>
+		{/each}
 	</div>
 	{#if sceneError}
 		<div

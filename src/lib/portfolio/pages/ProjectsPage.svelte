@@ -3,7 +3,7 @@
 	import { projects } from '#lib/portfolio/content.js';
 	import { projectLinks } from '#lib/portfolio/launcher.js';
 	let { language }: { language: Language } = $props();
-	let t = $derived(copy[language]);
+	const t = $derived(copy[language]);
 </script>
 
 <h1 class="text-4xl font-extrabold tracking-tight">{t.projects}</h1>

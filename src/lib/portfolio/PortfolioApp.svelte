@@ -1,4 +1,6 @@
 <script lang="ts">
+	// A portfolio app with page tabs, shared by the laptop window and the phone.
+	// The parent keeps each page's scroll position, so switching apps can restore it.
 	import { onMount, untrack } from 'svelte';
 	import { copy, type Language } from '#lib/i18n/language.js';
 	import type { PortfolioAppId } from './apps.js';
@@ -28,7 +30,7 @@
 	};
 	const pageOrder = ['about', 'skills', 'projects', 'contact'] as const;
 	const t = $derived(copy[language]);
-	let AppPage = $derived(pages[app]);
+	const AppPage = $derived(pages[app]);
 	let scrollArea = $state<HTMLDivElement>();
 	let content: HTMLDivElement;
 	let maxScroll = $state(0);
@@ -42,11 +44,13 @@
 		scrollTop = scrollArea.scrollTop;
 	}
 
+	// Restore the saved position when the page changes, without re-running on every scroll.
 	$effect(() => {
 		const area = scrollArea;
 		if (area?.dataset.portfolioScroll === app) area.scrollTop = untrack(() => scrollTop);
 	});
 
+	// On the projected laptop screen the native scrollbar is hidden and a range input stands in for it.
 	onMount(() => {
 		if (!projected || !scrollArea) return;
 		const observer = new ResizeObserver(measureScroll);

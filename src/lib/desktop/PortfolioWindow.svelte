@@ -1,4 +1,6 @@
 <script lang="ts">
+	// A portfolio app in a desktop window: drag the title bar to move it, drag an edge to resize it,
+	// or maximize and minimize it to the taskbar. It opens from and closes into its desktop icon.
 	import PortfolioApp from '#lib/portfolio/PortfolioApp.svelte';
 	import type { PortfolioAppId } from '#lib/portfolio/apps.js';
 	import { windowToIcon } from './windowToIcon.js';
@@ -7,6 +9,7 @@
 	type Gesture = { kind: 'drag' | 'resize'; edge: string; x: number; y: number; rect: Rectangle };
 	const taskbarHeight = 48;
 	const titlebarHeight = 48;
+	// How much of the title bar must stay on screen, so the window can always be dragged back.
 	const visibleWidth = 144;
 
 	let {
@@ -32,7 +35,7 @@
 		onClose: () => void;
 		onMinimize: () => void;
 	} = $props();
-	let t = $derived(copy[language]);
+	const t = $derived(copy[language]);
 	let scrollTop = $state(0);
 
 	function navigate(page: PortfolioAppId) {
