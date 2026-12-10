@@ -1,6 +1,6 @@
 <script lang="ts">
-	import PortfolioWindow from '#lib/components/PortfolioWindow.svelte';
-	import DesktopIcon from '#lib/components/DesktopIcon.svelte';
+	import PortfolioWindow from '#lib/desktop/PortfolioWindow.svelte';
+	import DesktopIcon from '#lib/desktop/DesktopIcon.svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -10,9 +10,9 @@
 		saveWindowMaximized,
 		windowModeKey
 	} from '#lib/desktop/windowState.js';
-	import { copy } from '#lib/language.js';
-	import { LanguageState } from '#lib/languageState.svelte.js';
-	import { requestDeskExit } from '#lib/deskExit.js';
+	import { copy } from '#lib/i18n/language.js';
+	import { LanguageState } from '#lib/i18n/languageState.svelte.js';
+	import { requestDeskExit } from '#lib/desk/deskExit.js';
 	import { readIconPosition, type IconPosition } from '#lib/desktop/iconPosition.js';
 	import { iconSize, placeIcon } from '#lib/desktop/iconLayout.js';
 	import type { PortfolioAppId } from '#lib/portfolio/apps.js';

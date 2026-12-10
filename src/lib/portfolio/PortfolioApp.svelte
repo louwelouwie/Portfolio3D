@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { copy, type Language } from '#lib/language.js';
-	import type { PortfolioAppId } from '#lib/portfolio/apps.js';
-	import AboutPage from './AboutPage.svelte';
-	import ContactPage from './ContactPage.svelte';
-	import ProjectsPage from './ProjectsPage.svelte';
-	import SkillsPage from './SkillsPage.svelte';
+	import { copy, type Language } from '#lib/i18n/language.js';
+	import type { PortfolioAppId } from './apps.js';
+	import AboutPage from '#lib/portfolio/pages/AboutPage.svelte';
+	import ContactPage from '#lib/portfolio/pages/ContactPage.svelte';
+	import ProjectsPage from '#lib/portfolio/pages/ProjectsPage.svelte';
+	import SkillsPage from '#lib/portfolio/pages/SkillsPage.svelte';
 
 	let {
 		app,

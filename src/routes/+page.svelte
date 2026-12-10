@@ -12,17 +12,17 @@
 	} from '#lib/scene/createPortfolioScene.js';
 	import { projectElementToQuad } from '#lib/scene/projectElementToQuad.js';
 	import { CARD_MESH_NAMES, DEVICE_SCREENS, type CardMeshName } from '#lib/scene/deviceScreens.js';
-	import { isDarkInNetherlands, readSessionTheme, saveSessionTheme } from '#lib/theme.js';
-	import HeroHeader from '#lib/components/HeroHeader.svelte';
-	import SceneTooltip from '#lib/components/SceneTooltip.svelte';
-	import SceneControls from '#lib/components/SceneControls.svelte';
-	import SceneObjectControls from '#lib/components/SceneObjectControls.svelte';
-	import { animateControlPress } from '#lib/components/animateControlPress.js';
-	import ContactCard from '#lib/components/ContactCard.svelte';
-	import { readSoundEnabled, saveSoundEnabled, soundStorageKey } from '#lib/sound.js';
-	import { copy } from '#lib/language.js';
-	import { LanguageState } from '#lib/languageState.svelte.js';
-	import { isDeskExitRequest } from '#lib/deskExit.js';
+	import { isDarkInNetherlands, readSessionTheme, saveSessionTheme } from '#lib/desk/theme.js';
+	import HeroHeader from '#lib/desk/HeroHeader.svelte';
+	import SceneTooltip from '#lib/desk/SceneTooltip.svelte';
+	import SceneControls from '#lib/desk/SceneControls.svelte';
+	import SceneObjectControls from '#lib/desk/SceneObjectControls.svelte';
+	import { animateControlPress } from '#lib/desk/animateControlPress.js';
+	import ContactCard from '#lib/desk/ContactCard.svelte';
+	import { readSoundEnabled, saveSoundEnabled, soundStorageKey } from '#lib/desk/sound.js';
+	import { copy } from '#lib/i18n/language.js';
+	import { LanguageState } from '#lib/i18n/languageState.svelte.js';
+	import { isDeskExitRequest } from '#lib/desk/deskExit.js';
 
 	let container: HTMLDivElement;
 	let canvas: HTMLCanvasElement;

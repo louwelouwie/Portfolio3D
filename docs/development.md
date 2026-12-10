@@ -24,15 +24,15 @@ VS Code suggests the extensions listed in [`.vscode/extensions.json`](../.vscode
 
 ## Edit the portfolio
 
-| What to edit                                     | Where                                                                                                                            |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Skills, About, Contact, and Projects pages       | [`src/lib/components/portfolio/`](../src/lib/components/portfolio/)                                                              |
-| Contact destinations shared by the apps and card | [`src/lib/contact.ts`](../src/lib/contact.ts)                                                                                    |
-| The contact card layout                          | [`ContactCard.svelte`](../src/lib/components/ContactCard.svelte)                                                                 |
-| English and Dutch copy                           | [`src/lib/language.ts`](../src/lib/language.ts)                                                                                  |
-| Laptop icons, taskbar, and window behavior       | [Desktop route](../src/routes/desktop/+page.svelte) and [`PortfolioWindow.svelte`](../src/lib/components/PortfolioWindow.svelte) |
-| Phone launcher and app history                   | [Phone route](../src/routes/phone/+page.svelte)                                                                                  |
-| CV preview and download                          | The PDF and its first-page print image are in [`src/lib/assets/`](../src/lib/assets/).                                           |
+| What to edit                                     | Where                                                                                                                         |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Skills, About, Contact, and Projects pages       | [`src/lib/portfolio/pages/`](../src/lib/portfolio/pages/)                                                                     |
+| Contact destinations shared by the apps and card | [`src/lib/portfolio/contact.ts`](../src/lib/portfolio/contact.ts)                                                             |
+| The contact card layout                          | [`ContactCard.svelte`](../src/lib/desk/ContactCard.svelte)                                                                    |
+| English and Dutch copy                           | [`src/lib/i18n/language.ts`](../src/lib/i18n/language.ts)                                                                     |
+| Laptop icons, taskbar, and window behavior       | [Desktop route](../src/routes/desktop/+page.svelte) and [`PortfolioWindow.svelte`](../src/lib/desktop/PortfolioWindow.svelte) |
+| Phone launcher and app history                   | [Phone route](../src/routes/phone/+page.svelte)                                                                               |
+| CV preview and download                          | The PDF and its first-page print image are in [`src/lib/assets/`](../src/lib/assets/).                                        |
 
 The laptop and phone use the same app pages. The laptop stores icon positions and its window mode in the browser. To change the default desktop positions for new visitors, edit `iconAnchors` in the desktop route.
 

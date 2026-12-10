@@ -2,12 +2,8 @@
 	import { onMount } from 'svelte';
 	import LauncherIcon from './LauncherIcon.svelte';
 	import type { LauncherItem } from '#lib/portfolio/launcher.js';
-	import {
-		iconPositionKey,
-		parseIconPosition,
-		saveIconPosition
-	} from '#lib/desktop/iconPosition.js';
-	import { iconSize, placeIcon } from '#lib/desktop/iconLayout.js';
+	import { iconPositionKey, parseIconPosition, saveIconPosition } from './iconPosition.js';
+	import { iconSize, placeIcon } from './iconLayout.js';
 
 	type Gesture = {
 		pointerId: number;

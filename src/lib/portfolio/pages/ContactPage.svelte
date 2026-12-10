@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { contactLinks } from '#lib/contact.js';
-	import { copy, type Language } from '#lib/language.js';
+	import { contactLinks } from '#lib/portfolio/contact.js';
+	import { copy, type Language } from '#lib/i18n/language.js';
 	let { language }: { language: Language } = $props();
 	const t = $derived(copy[language]);
 	const profiles = [

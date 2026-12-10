@@ -2,8 +2,8 @@
 
 <script lang="ts">
 	import profilePhoto from '#lib/assets/CV-Photo.png';
-	import { contactLinks } from '#lib/contact.js';
-	import { socialIconPaths } from '#lib/socialIcons.js';
+	import { contactLinks } from '#lib/portfolio/contact.js';
+	import { socialIconPaths } from '#lib/portfolio/socialIcons.js';
 
 	let { interactive }: { interactive: boolean } = $props();
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { copy, type Language } from '#lib/language.js';
+	import { copy, type Language } from '#lib/i18n/language.js';
 	import type { HoverTarget } from '#lib/scene/createPortfolioScene.js';
 	import { animateControlPress } from './animateControlPress.js';
 

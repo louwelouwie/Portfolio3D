@@ -18,15 +18,15 @@ Built with SvelteKit, TypeScript, Three.js, Tailwind CSS, and Blender.
 
 The home page renders the desk with Three.js. The laptop, phone, and embedded display screens are real pages (`/desktop`, `/phone`, `/game`) loaded in iframes. Each frame, the scene projects a screen mesh's corners to the viewport, and a CSS `matrix3d` transform maps the iframe onto them. The contact card is HTML placed the same way.
 
-| Folder                                           | Contents                                                       |
-| ------------------------------------------------ | -------------------------------------------------------------- |
-| [`src/routes/`](src/routes/)                     | The desk page and the pages shown on each device screen        |
-| [`src/lib/scene/`](src/lib/scene/)               | Three.js scene: camera, interactions, animations, and sound    |
-| [`src/lib/components/`](src/lib/components/)     | Svelte components for the overlay controls, desktop, and phone |
-| [`src/lib/portfolio/`](src/lib/portfolio/)       | Portfolio content and launcher icons                           |
-| [`src/lib/desktop/`](src/lib/desktop/)           | Desktop icon layout and window state                           |
-| [`src/lib/language.ts`](src/lib/language.ts)     | English and Dutch interface text                               |
-| [`static/models/desk-setup.glb`](static/models/) | The desk model exported from Blender                           |
+| Folder                                           | Contents                                                                     |
+| ------------------------------------------------ | ---------------------------------------------------------------------------- |
+| [`src/routes/`](src/routes/)                     | The desk page and the pages shown on each device screen                      |
+| [`src/lib/scene/`](src/lib/scene/)               | Three.js scene: model, screen surfaces, camera, animations, and sound        |
+| [`src/lib/desk/`](src/lib/desk/)                 | Controls, tooltips, and contact card drawn over the desk                     |
+| [`src/lib/desktop/`](src/lib/desktop/)           | Laptop desktop and phone home screen: icons and windows                      |
+| [`src/lib/portfolio/`](src/lib/portfolio/)       | Portfolio content, links, and the About, Skills, Projects, and Contact pages |
+| [`src/lib/i18n/`](src/lib/i18n/)                 | English and Dutch interface text and the language setting                    |
+| [`static/models/desk-setup.glb`](static/models/) | The desk model exported from Blender                                         |
 
 ## Documentation
 

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { HoverTarget } from '#lib/scene/createPortfolioScene.js';
-	import { copy, type Language } from '#lib/language.js';
+	import { copy, type Language } from '#lib/i18n/language.js';
 
 	let {
 		element = $bindable(),

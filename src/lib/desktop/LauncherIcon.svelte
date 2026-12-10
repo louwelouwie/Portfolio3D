@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { socialIconPaths } from '#lib/socialIcons.js';
+	import { socialIconPaths } from '#lib/portfolio/socialIcons.js';
 	import type { LauncherItem } from '#lib/portfolio/launcher.js';
 
 	let { icon }: { icon: LauncherItem['id'] } = $props();

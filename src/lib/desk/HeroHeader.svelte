@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { copy, type Language } from '#lib/language.js';
+	import { copy, type Language } from '#lib/i18n/language.js';
 	let { darkMode, focused, language }: { darkMode: boolean; focused: boolean; language: Language } =
 		$props();
 	let t = $derived(copy[language]);
